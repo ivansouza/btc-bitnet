@@ -1,9 +1,10 @@
 # BTc-BitNet: Multiscale Shift-Add Recurrence for Ternary Language Models with Reduced KV Cache
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25811767.svg)](https://doi.org/10.5281/zenodo.25811767)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Preprint](https://img.shields.io/badge/Preprint-Draft_v0.6_PDF-emerald.svg)](paper/BTc-BitNet_Preprint_Draft_v0.6.pdf)
+[![Preprint](https://img.shields.io/badge/Preprint-Zenodo_v0.6_PDF-emerald.svg)](https://zenodo.org/records/25811767)
 
-Official code, bare-metal C99 AVX2 kernels, raw JSON logs, and preprint manuscript for **BTc-BitNet** (*Draft v0.6*, December 30, 2026) by **Ivan Souza** (`iva@nsouza.com`).
+Official code, bare-metal C99 AVX2 kernels, raw JSON logs, and preprint manuscript for **BTc-BitNet** (*Preprint v0.6*, December 30, 2026 — published on [Zenodo](https://zenodo.org/records/25811767), DOI [`10.5281/zenodo.25811767`](https://doi.org/10.5281/zenodo.25811767)) by **Ivan Souza** (`iva@nsouza.com`).
 
 > **Core idea:** Repurpose Roman Black's 25-year-old 1-bit **Binary Time Constant (BTc 1.0 / BTc 1.5)** shift-add audio encoding algorithm into a multiplier-free multiscale recurrent state-space operator (**BTc-SSM**) interleaved with ternary attention inside BitNet b1.58 and pretrained hybrid LLMs.
 
@@ -114,14 +115,18 @@ PYTHONPATH=experiments python3 -u experiments/pilot_lfm3_d3_multi_100niah_l4.py 
 
 ```bibtex
 @misc{souza2026btcbitnet,
-  title  = {BTc-BitNet: Multiscale Shift-Add Recurrence for Ternary Language Models with Reduced KV Cache},
-  author = {Souza, Ivan},
-  year   = {2026},
-  month  = dec,
-  note   = {Preprint Draft v0.6},
-  url    = {https://github.com/ivansouza/btc-bitnet}
+  title     = {BTc-BitNet: Multiscale Shift-Add Recurrence for Ternary Language Models with Reduced KV Cache},
+  author    = {Souza, Ivan},
+  year      = {2026},
+  month     = dec,
+  version   = {0.6},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25811767},
+  url       = {https://doi.org/10.5281/zenodo.25811767}
 }
 ```
+
+Concept DOI (always resolves to the latest version): [`10.5281/zenodo.25811766`](https://doi.org/10.5281/zenodo.25811766).
 
 ## License
 
