@@ -1,0 +1,13 @@
+{
+  "cpu": "Intel Core i7-13700T (1 core, AVX2+FMA+F16C, gcc -O3 -march=native)",
+  "model_spec": {"d_model": 4096, "q_heads": 32, "kv_heads": 8, "head_dim": 128},
+  "btc15_ssm": {"latency_us": 0.9844, "state_kb": 24.00, "checksum": 23747667607},
+  "contexts": [
+    {"ctx": 1024, "kv_fp16_mb": 4.00, "kv_fp32_mb": 8.00, "attn_fp16_us": 301.35, "attn_fp32_us": 392.55, "btc15_us": 0.9844, "speedup_vs_fp16": 306.1, "speedup_vs_fp32": 398.8},
+    {"ctx": 4096, "kv_fp16_mb": 16.00, "kv_fp32_mb": 32.00, "attn_fp16_us": 1873.52, "attn_fp32_us": 3461.48, "btc15_us": 0.9844, "speedup_vs_fp16": 1903.3, "speedup_vs_fp32": 3516.4},
+    {"ctx": 16384, "kv_fp16_mb": 64.00, "kv_fp32_mb": 128.00, "attn_fp16_us": 7993.96, "attn_fp32_us": 14662.66, "btc15_us": 0.9844, "speedup_vs_fp16": 8120.9, "speedup_vs_fp32": 14895.5},
+    {"ctx": 32768, "kv_fp16_mb": 128.00, "kv_fp32_mb": 256.00, "attn_fp16_us": 17301.73, "attn_fp32_us": 32748.83, "btc15_us": 0.9844, "speedup_vs_fp16": 17576.4, "speedup_vs_fp32": 33268.8},
+    {"ctx": 65536, "kv_fp16_mb": 256.00, "kv_fp32_mb": 512.00, "attn_fp16_us": 42299.68, "attn_fp32_us": 73341.14, "btc15_us": 0.9844, "speedup_vs_fp16": 42971.3, "speedup_vs_fp32": 74505.6}
+  ],
+  "attn_checksum": -9.4259
+}

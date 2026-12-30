@@ -1,0 +1,74 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-135M",
+  "seq_len": 514,
+  "autocorr": {
+    "k_pre_rope": 0.8319,
+    "k_post_rope": 0.8204,
+    "v": 0.3229
+  },
+  "methods": {
+    "FP32 (16/32b baseline)": {
+      "ppl": 48.637,
+      "delta_ppl": 0.0,
+      "kld": 0.0,
+      "k_cos": 1.0,
+      "v_cos": 1.0
+    },
+    "Q4_0 (4.5 bits/val)": {
+      "ppl": 52.735,
+      "delta_ppl": 4.097,
+      "kld": 0.1309,
+      "k_cos": 0.9892,
+      "v_cos": 0.9938
+    },
+    "Q2_0 (2.5 bits/val)": {
+      "ppl": 477.283,
+      "delta_ppl": 428.646,
+      "kld": 2.5743,
+      "k_cos": 0.8944,
+      "v_cos": 0.9213
+    },
+    "Sign 1-bit (pr\u00e9-RoPE)": {
+      "ppl": 253.428,
+      "delta_ppl": 204.791,
+      "kld": 1.9875,
+      "k_cos": 0.9615,
+      "v_cos": 0.8287
+    },
+    "BTc 1.0 k=1 (1b pr\u00e9-RoPE)": {
+      "ppl": 1698613.026,
+      "delta_ppl": 1698564.389,
+      "kld": 11.0097,
+      "k_cos": 0.7719,
+      "v_cos": 0.6422
+    },
+    "BTc 1.5 k=1 (1b pr\u00e9-RoPE)": {
+      "ppl": 10058.268,
+      "delta_ppl": 10009.631,
+      "kld": 5.7425,
+      "k_cos": 0.8878,
+      "v_cos": 0.6729
+    },
+    "BTc 1.0 k=2 (1b pr\u00e9-RoPE)": {
+      "ppl": 1280.761,
+      "delta_ppl": 1232.123,
+      "kld": 3.6803,
+      "k_cos": 0.937,
+      "v_cos": 0.7722
+    },
+    "BTc 1.5 k=2 (1b pr\u00e9-RoPE)": {
+      "ppl": 774.495,
+      "delta_ppl": 725.858,
+      "kld": 3.1356,
+      "k_cos": 0.9261,
+      "v_cos": 0.7193
+    },
+    "BTc 1.5 k=1 (1b p\u00f3s-RoPE)": {
+      "ppl": 27187.825,
+      "delta_ppl": 27139.188,
+      "kld": 6.8431,
+      "k_cos": 0.8526,
+      "v_cos": 0.6638
+    }
+  }
+}

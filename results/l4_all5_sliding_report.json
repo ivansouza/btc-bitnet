@@ -1,0 +1,87 @@
+{
+  "model": "LiquidAI/LFM3-1.7B",
+  "target_layers": [
+    4,
+    8,
+    12,
+    16,
+    20
+  ],
+  "target_types": [
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention"
+  ],
+  "bitnet_158": true,
+  "config_run": {
+    "seq_len": 256,
+    "n_train": 200,
+    "n_val": 32,
+    "stage1_steps": 400,
+    "stage1_lr": 0.003,
+    "stage2_steps": 400,
+    "stage2_lr": 0.0005,
+    "ood_file": "wikitext2/ood_val.txt",
+    "attn_layers_replaced": "5/11"
+  },
+  "baseline": {
+    "val_loss": 3.6107,
+    "val_ppl": 36.991,
+    "ood_loss": 3.3947,
+    "ood_ppl": 29.804,
+    "gen_pt": "AQuestion.\n#############################################################################################",
+    "gen_en": "KV for a continuationQuestion.\n##########################################################################################"
+  },
+  "post_stage1_mse": {
+    "val_loss": 3.9635,
+    "val_ppl": 52.643,
+    "delta_ppl": 15.652,
+    "ood_loss": 4.0063,
+    "ood_ppl": 54.941,
+    "delta_ood_ppl": 25.137
+  },
+  "post_stage2_kl": {
+    "val_loss": 3.7264,
+    "val_ppl": 41.53,
+    "delta_ppl": 4.539,
+    "ood_loss": 3.7008,
+    "ood_ppl": 40.479,
+    "delta_ood_ppl": 10.675,
+    "gen_pt": "A,# # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # # #",
+    "gen_en": "The question? The First thing isQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestionQuestion"
+  },
+  "k_histograms": {
+    "4": {
+      "2": 594,
+      "3": 407,
+      "4": 455,
+      "5": 592
+    },
+    "8": {
+      "2": 594,
+      "3": 420,
+      "4": 442,
+      "5": 592
+    },
+    "12": {
+      "2": 592,
+      "3": 424,
+      "4": 440,
+      "5": 592
+    },
+    "16": {
+      "2": 594,
+      "3": 402,
+      "4": 461,
+      "5": 591
+    },
+    "20": {
+      "2": 599,
+      "3": 398,
+      "4": 460,
+      "5": 591
+    }
+  }
+}

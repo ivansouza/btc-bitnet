@@ -1,0 +1,93 @@
+{
+  "dataset": "Salesforce/wikitext (wikitext-2-raw-v1)",
+  "layout": "3:1 frozen linspace(-1.8, 2.2)",
+  "seeds": [
+    42,
+    123,
+    777
+  ],
+  "total_time_s": 485.8,
+  "results": {
+    "BTc 1.0 · Frozen multiscale linspace": {
+      "params": 1640576,
+      "val_loss_mean": 3.8206,
+      "val_loss_std": 0.0006,
+      "val_ppl_mean": 45.63,
+      "val_ppl_std": 0.03,
+      "runs": [
+        {
+          "seed": 42,
+          "val_loss": 3.8209,
+          "val_ppl": 45.65,
+          "time_s": 47.4
+        },
+        {
+          "seed": 123,
+          "val_loss": 3.8209,
+          "val_ppl": 45.64,
+          "time_s": 48.3
+        },
+        {
+          "seed": 777,
+          "val_loss": 3.8199,
+          "val_ppl": 45.6,
+          "time_s": 44.4
+        }
+      ]
+    },
+    "Dyadic EMA · Frozen multiscale (tanh)": {
+      "params": 1640576,
+      "val_loss_mean": 3.8174,
+      "val_loss_std": 0.0081,
+      "val_ppl_mean": 45.48,
+      "val_ppl_std": 0.37,
+      "runs": [
+        {
+          "seed": 42,
+          "val_loss": 3.8263,
+          "val_ppl": 45.89,
+          "time_s": 60.5
+        },
+        {
+          "seed": 123,
+          "val_loss": 3.8106,
+          "val_ppl": 45.18,
+          "time_s": 61.3
+        },
+        {
+          "seed": 777,
+          "val_loss": 3.8152,
+          "val_ppl": 45.38,
+          "time_s": 57.4
+        }
+      ]
+    },
+    "Continuous EMA · Frozen multiscale (FP32)": {
+      "params": 1640576,
+      "val_loss_mean": 3.8168,
+      "val_loss_std": 0.0096,
+      "val_ppl_mean": 45.46,
+      "val_ppl_std": 0.43,
+      "runs": [
+        {
+          "seed": 42,
+          "val_loss": 3.8268,
+          "val_ppl": 45.91,
+          "time_s": 46.0
+        },
+        {
+          "seed": 123,
+          "val_loss": 3.8077,
+          "val_ppl": 45.05,
+          "time_s": 51.4
+        },
+        {
+          "seed": 777,
+          "val_loss": 3.816,
+          "val_ppl": 45.42,
+          "time_s": 45.7
+        }
+      ]
+    }
+  }
+}

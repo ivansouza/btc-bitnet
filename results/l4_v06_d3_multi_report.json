@@ -1,0 +1,86 @@
+{
+  "tag": "D3_Multi",
+  "model": "LiquidAI/LFM3-1.7B",
+  "target_global_layers": [
+    6,
+    14,
+    18
+  ],
+  "global_replaced": "3/6",
+  "train_file": "wikitext2/multilingual_train.txt",
+  "elapsed_sec": 1010.0,
+  "config_run": {
+    "stage1_steps": 400,
+    "stage2_steps": 250,
+    "stage2_lr": 0.0005,
+    "stage2_tokens_seen": 768000
+  },
+  "baseline_ppl": {
+    "fineweb_en": 29.799,
+    "wikitext2_ood": 37.017,
+    "wikipedia_pt_ood": 20.661
+  },
+  "post_stage1_ppl": {
+    "fineweb_en": 34.471,
+    "wikitext2_ood": 46.727,
+    "wikipedia_pt_ood": 20.94
+  },
+  "post_stage2": {
+    "fineweb_en": 33.678,
+    "fineweb_delta_pct": 13.02,
+    "wikitext2_ood": 41.442,
+    "wikitext2_delta_pct": 11.95,
+    "wikipedia_pt_ood": 20.122,
+    "wikipedia_pt_delta_pct": -2.61,
+    "kv16_mib": 98.49,
+    "kv16_layers": 8,
+    "niah": {
+      "4096": {
+        "ctx": 4096,
+        "use_cache": false,
+        "hits": 29,
+        "total": 30,
+        "acc_pct": 96.67,
+        "wilson_95_ci_pct": [
+          83.3,
+          99.4
+        ],
+        "by_depth_bucket": {
+          "early(5-35%)": "9/10",
+          "mid(35-65%)": "10/10",
+          "late(65-95%)": "10/10"
+        },
+        "elapsed_sec": 98.1,
+        "sample_failures": [
+          {
+            "trial": 5,
+            "depth": 0.174,
+            "expected": "767474",
+            "answer": "7674\n\nWe need to",
+            "hit": false
+          }
+        ]
+      },
+      "16384": {
+        "ctx": 16384,
+        "use_cache": false,
+        "hits": 20,
+        "total": 20,
+        "acc_pct": 100.0,
+        "wilson_95_ci_pct": [
+          83.9,
+          100.0
+        ],
+        "by_depth_bucket": {
+          "early(5-35%)": "7/7",
+          "mid(35-65%)": "6/6",
+          "late(65-95%)": "7/7"
+        },
+        "elapsed_sec": 190.1,
+        "sample_failures": []
+      }
+    },
+    "gen_en": "To reduce latency and improve responsiveness, we can implement a **caching mechanism** for the most recent queries or results. This allows users to quickly access previously generated content without reprocessing it from scratch.\n\nFor example:\n\n- When you ask about \"the capital of France\" multiple times, the system remembers that result.\n- If you search for \"Paris\" again later, you get the cached response instantly instead of waiting for new data retrieval.\n\nThis approach is often called **\"cache",
+    "gen_pt": "Quantização é a técnica de reduzir a resolução dos dados numéricos (como números de ponto flutuante) para valores inteiros menores, tornando os arquivos mais leves e rápidos de processar por computadores. Por exemplo, um modelo que usa números de 32 bits pode ser convertido para usar apenas 16 bits ou menos, diminuindo seu tamanho sem perder muito desempenho. Isso permite que modelos grandes sejam executados em dispositivos com menos"
+  }
+}

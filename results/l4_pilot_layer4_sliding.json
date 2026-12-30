@@ -1,0 +1,34 @@
+{
+  "model": "LiquidAI/LFM3-1.7B",
+  "target_layers": [
+    4
+  ],
+  "target_types": [
+    "sliding_attention"
+  ],
+  "bitnet_158": true,
+  "baseline": {
+    "val_loss": 3.6732,
+    "val_ppl": 39.378,
+    "gen": "transform a continuationQuestion.\n###########################################################"
+  },
+  "post_stage1_mse": {
+    "val_loss": 3.7471,
+    "val_ppl": 42.399,
+    "delta_ppl": 3.021
+  },
+  "post_stage2_kl": {
+    "val_loss": 3.6132,
+    "val_ppl": 37.084,
+    "delta_ppl": -2.294,
+    "gen": "Quantize##############################################################"
+  },
+  "k_histograms": {
+    "4": {
+      "2": 593,
+      "3": 425,
+      "4": 440,
+      "5": 590
+    }
+  }
+}

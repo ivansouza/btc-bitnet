@@ -1,0 +1,73 @@
+{
+  "dataset": {
+    "wavs_total": 140,
+    "train_scenes": 320,
+    "test_scenes": 90,
+    "speech_ratio_pct": 22.1
+  },
+  "metrics": {
+    "rms_baseline": {
+      "acc": 74.12,
+      "f1": 57.55,
+      "precision": 45.1,
+      "recall": 79.5,
+      "fpr": 27.4,
+      "thr": 0.05
+    },
+    "gru_fp32": {
+      "acc": 96.19,
+      "f1": 91.33,
+      "precision": 91.67,
+      "recall": 90.99,
+      "fpr": 2.34,
+      "train_s": 8.9
+    },
+    "btc10_ste_fp": {
+      "acc": 94.86,
+      "f1": 87.86,
+      "precision": 91.7,
+      "recall": 84.32,
+      "fpr": 2.16,
+      "train_s": 7.8
+    },
+    "btc10_int_pure": {
+      "acc": 94.86,
+      "f1": 87.85,
+      "precision": 91.73,
+      "recall": 84.29,
+      "fpr": 2.15
+    },
+    "btc15_ste_fp": {
+      "acc": 94.33,
+      "f1": 86.53,
+      "precision": 91.02,
+      "recall": 82.45,
+      "fpr": 2.3,
+      "train_s": 13.8
+    },
+    "btc15_int_pure": {
+      "acc": 94.33,
+      "f1": 86.52,
+      "precision": 91.02,
+      "recall": 82.44,
+      "fpr": 2.3
+    }
+  },
+  "complexity": {
+    "gru_fp32_params": 4833,
+    "gru_fp32_bytes": 19332,
+    "gru_mults_per_frame": 4640,
+    "btc15_mults_per_frame": 0,
+    "btc15_floats_per_frame": 0,
+    "btc15_nonzero_weights_in": "393/512",
+    "btc15_nonzero_weights_out": "23/32",
+    "btc15_packed_bytes": 304,
+    "btc15_k_distribution": {
+      "1": 6,
+      "2": 4,
+      "3": 5,
+      "4": 8,
+      "5": 9
+    }
+  }
+}

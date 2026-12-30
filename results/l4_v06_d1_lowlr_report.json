@@ -1,0 +1,39 @@
+{
+  "tag": "D1_LowLR",
+  "model": "LiquidAI/LFM3-1.7B",
+  "target_global_layers": [
+    14
+  ],
+  "global_replaced": "1/6",
+  "train_file": "wikitext2/multilingual_train.txt",
+  "elapsed_sec": 318.7,
+  "config_run": {
+    "stage1_steps": 400,
+    "stage2_steps": 200,
+    "stage2_lr": 0.00015,
+    "stage2_tokens_seen": 614400
+  },
+  "baseline_ppl": {
+    "fineweb_en": 29.799,
+    "wikitext2_ood": 37.017,
+    "wikipedia_pt_ood": 20.661
+  },
+  "post_stage1_ppl": {
+    "fineweb_en": 34.015,
+    "wikitext2_ood": 46.124,
+    "wikipedia_pt_ood": 21.537
+  },
+  "post_stage2": {
+    "fineweb_en": 34.747,
+    "fineweb_delta_pct": 16.61,
+    "wikitext2_ood": 45.471,
+    "wikitext2_delta_pct": 22.84,
+    "wikipedia_pt_ood": 22.366,
+    "wikipedia_pt_delta_pct": 8.25,
+    "kv16_mib": 162.49,
+    "kv16_layers": 10,
+    "niah": {},
+    "gen_en": "To grow the cache, each new frame stores all previous frames and their key/value pairs; when a new query arrives, it must match against every stored frame to find its corresponding keys, so the total cached entries scale linearly with the number of frames (context length). This makes memory usage increase roughly proportionally to the square root of the sequence length for typical block sizes, but fundamentally it is driven by needing to retain all past frames until they are overwritten or discarded.",
+    "gen_pt": "Quantização de modelos de linguagem é a técnica de reduzir o tamanho dos arquivos e melhorar o desempenho do modelo, transformando representações de alta precisão (como float32) para versões mais compactas e eficientes, como float16 ou binário, sem perder funcionalidade essencial. Isso permite rodar o modelo localmente com menos consumo de memória e processamento, tornando-o mais acessível."
+  }
+}

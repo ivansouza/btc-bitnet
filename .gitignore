@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+build/
+data/
+models/
+out_l4_*/
+*.pt
+*.gguf
+*.wav
+*.npy
+.venv/
+.DS_Store

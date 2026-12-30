@@ -1,0 +1,135 @@
+{
+  "model": "LiquidAI/LFM3-1.7B",
+  "experiment": "all5_sliding_1M_fineweb_online_kl_wikitext2_ood",
+  "target_layers": [
+    4,
+    8,
+    12,
+    16,
+    20
+  ],
+  "target_types": [
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention"
+  ],
+  "attn_layers_replaced": "5/11",
+  "bitnet_158": true,
+  "elapsed_sec": 1154.6,
+  "config_run": {
+    "seq_len": 256,
+    "s1_batch_size": 8,
+    "cap_batches": 48,
+    "stage1_steps": 500,
+    "stage1_lr": 0.003,
+    "s2_batch_size": 12,
+    "stage2_steps": 350,
+    "stage2_lr": 0.0005,
+    "stage2_tokens_seen": 1075200,
+    "unique_train_tokens_available": 1079866,
+    "n_val_chunks": 32,
+    "gen_use_cache": false
+  },
+  "baseline": {
+    "fineweb_val_loss": 3.3945,
+    "fineweb_val_ppl": 29.799,
+    "wikitext2_ood_loss": 3.6114,
+    "wikitext2_ood_ppl": 37.017,
+    "gen_pt": "Quantização de modelos de linguagem é o processo de reduzir a precisão dos pesos do modelo para usar menos memória e processar mais rápido, mantendo a maioria das capacidades de compreensão e geração de texto. Isso faz o modelo funcionar com recursos limitados, como dispositivos móveis ou computadores mais fracos.",
+    "gen_en": "KV-cache stores the keys and values from each token’s attention computation for every position in the sequence. As the input context length increases, more tokens are processed per forward pass, so the number of stored key-value pairs (and thus cache entries) grows linearly with that length. This leads to higher memory usage during inference or generation."
+  },
+  "post_stage1_mse": {
+    "fineweb_val_loss": 3.6918,
+    "fineweb_val_ppl": 40.118,
+    "fineweb_delta_pct": 34.63,
+    "wikitext2_ood_loss": 4.0289,
+    "wikitext2_ood_ppl": 56.197,
+    "wikitext2_ood_delta_pct": 51.81
+  },
+  "post_stage2_kl": {
+    "fineweb_val_loss": 3.4806,
+    "fineweb_val_ppl": 32.478,
+    "fineweb_delta_pct": 8.99,
+    "wikitext2_ood_loss": 3.7081,
+    "wikitext2_ood_ppl": 40.776,
+    "wikitext2_ood_delta_pct": 10.16,
+    "gen_pt": "A **quantização de modelos de linguagem\" (model language model) se refere à técnica de simplificar ou aproximar os pesos dos modelos de lenguaje, como transformers, para reduzir a dimensionalidade e melhorar a generalização do modelo.\n\nEm resumo: A quantização consiste em representar os pesos dos modelos de lenguaje com valores discretos (como números inteiros), em vez de usar números reais. Isso permite que o modelo funcione eficientemente em hardware",
+    "gen_en": "The KV (Key-Value) cache stores the key and value pairs of previous tokens to speed up inference by avoiding recomputation during generation. As the sequence length increases, more past tokens are stored in the cache, leading to increased memory usage. This is because each new token depends on all previous ones, so storing them all can become costly as the sequence gets longer.\n\nAs a result, for long sequences, the KV cache becomes very large, which limits how much you"
+  },
+  "learning_curve": [
+    {
+      "step": 0,
+      "tokens_seen": 0,
+      "fineweb_val_ppl": 40.118,
+      "fineweb_delta_pct": 34.63,
+      "wikitext2_ood_ppl": 56.197,
+      "wikitext2_ood_delta_pct": 51.81
+    },
+    {
+      "step": 87,
+      "tokens_seen": 267264,
+      "fineweb_val_ppl": 36.172,
+      "fineweb_delta_pct": 21.39,
+      "wikitext2_ood_ppl": 47.613,
+      "wikitext2_ood_delta_pct": 28.63
+    },
+    {
+      "step": 175,
+      "tokens_seen": 537600,
+      "fineweb_val_ppl": 32.833,
+      "fineweb_delta_pct": 10.18,
+      "wikitext2_ood_ppl": 40.7,
+      "wikitext2_ood_delta_pct": 9.95
+    },
+    {
+      "step": 262,
+      "tokens_seen": 804864,
+      "fineweb_val_ppl": 32.461,
+      "fineweb_delta_pct": 8.93,
+      "wikitext2_ood_ppl": 41.044,
+      "wikitext2_ood_delta_pct": 10.88
+    },
+    {
+      "step": 350,
+      "tokens_seen": 1075200,
+      "fineweb_val_ppl": 32.478,
+      "fineweb_delta_pct": 8.99,
+      "wikitext2_ood_ppl": 40.776,
+      "wikitext2_ood_delta_pct": 10.16
+    }
+  ],
+  "k_histograms": {
+    "4": {
+      "2": 596,
+      "3": 416,
+      "4": 445,
+      "5": 591
+    },
+    "8": {
+      "2": 599,
+      "3": 416,
+      "4": 441,
+      "5": 592
+    },
+    "12": {
+      "2": 595,
+      "3": 431,
+      "4": 431,
+      "5": 591
+    },
+    "16": {
+      "2": 592,
+      "3": 400,
+      "4": 464,
+      "5": 592
+    },
+    "20": {
+      "2": 593,
+      "3": 399,
+      "4": 466,
+      "5": 590
+    }
+  }
+}

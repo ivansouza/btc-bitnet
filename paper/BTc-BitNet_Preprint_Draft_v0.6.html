@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BTc-BitNet: Multiscale Shift-Add Recurrence for Ternary Language Models with Reduced KV Cache</title>
+  <style>
+    :root {
+      --primary-dark: #0f172a;
+      --primary-mid: #1e293b;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #047857;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --ink: #1e293b;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+    }
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body {
+      margin: 0; padding: 0; background: #ffffff; color: var(--ink);
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      font-size: 9pt; line-height: 1.44;
+    }
+    .page {
+      width: 210mm; height: 297mm;
+      padding: 12mm 14mm 10mm 14mm;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow: hidden; page-break-after: always; break-after: page;
+    }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+    .page-body { flex: 1; display: flex; flex-direction: column; gap: 8.5px; }
+    .page-footer {
+      margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 7.5pt; color: var(--ink-subtle);
+    }
+
+    /* Academic Hero */
+    .hero {
+      background: linear-gradient(135deg, #0b1120 0%, #172554 62%, #1d4ed8 100%);
+      color: #ffffff; border-radius: 12px; padding: 15px 20px 13px 20px;
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .hero-pill {
+      display: inline-block; font-size: 6.9pt; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #dcfce7; background: rgba(16, 185, 129, 0.25);
+      border: 1px solid rgba(167, 243, 208, 0.45); border-radius: 999px; padding: 2.5px 9px;
+    }
+    .hero-tag {
+      font-size: 6.9pt; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: #bfdbfe;
+    }
+    .hero h1 {
+      margin: 0 0 7px 0; font-size: 15.8pt; line-height: 1.18; font-weight: 800;
+      letter-spacing: -0.02em; color: #ffffff;
+    }
+    .hero-meta {
+      display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 7.8pt; color: #cbd5e1;
+      padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .hero-meta strong { color: #ffffff; font-weight: 600; }
+    .hero-meta code { background: rgba(255, 255, 255, 0.14); color: #f8fafc; border-color: rgba(255, 255, 255, 0.22); }
+
+    /* Compact layout helper for dense pages */
+    .page-tight { padding: 10mm 14mm 9mm 14mm; }
+    .page-tight .page-body { gap: 6.2px; }
+    .page-tight .hero { padding: 12px 17px 10px 17px; }
+    .page-tight .hero-top { margin-bottom: 5px; }
+    .page-tight .hero h1 { font-size: 14.8pt; margin-bottom: 5px; line-height: 1.16; }
+    .page-tight .hero-meta { padding-top: 5.5px; font-size: 7.6pt; }
+    .page-tight .card { padding: 7px 9.5px; }
+    .page-tight .metric-big { font-size: 12.2pt; margin-bottom: 1px; }
+    .page-tight .card p, .page-tight .card li { font-size: 7.75pt; line-height: 1.33; }
+    .page-tight .abstract-box { padding: 7.5px 11px; }
+    .page-tight .abstract-label { margin-bottom: 2px; }
+    .page-tight .abstract-box p { font-size: 7.9pt; line-height: 1.34; }
+    .page-tight p { font-size: 8.2pt; line-height: 1.35; }
+    .page-tight ul.compact li { font-size: 7.9pt; line-height: 1.32; margin-bottom: 2px; }
+    .page-tight table { font-size: 7.45pt; }
+    .page-tight thead th { padding: 4px 6.5px; }
+    .page-tight tbody td { padding: 3.3px 6.5px; line-height: 1.24; }
+    .page-tight .callout { padding: 6.5px 10px; }
+    .page-tight .callout p, .page-tight .callout li { font-size: 7.8pt; line-height: 1.33; }
+    .page-tight h3 { margin: 2px 0 1px 0; font-size: 9pt; }
+
+    /* Section Headers */
+    .section-title {
+      display: flex; align-items: center; gap: 8px; margin: 2px 0 1px 0;
+      padding-bottom: 4px; border-bottom: 1px solid var(--border);
+    }
+    .section-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 19px; height: 19px; padding: 0 4px; border-radius: 5px; background: var(--primary);
+      color: #ffffff; font-size: 8.2pt; font-weight: 700; flex-shrink: 0;
+    }
+    .section-title h2 {
+      margin: 0; font-size: 11.1pt; font-weight: 750; color: var(--primary-dark); letter-spacing: -0.01em;
+    }
+    h3 { margin: 3px 0 2px 0; font-size: 9.4pt; font-weight: 700; color: var(--primary-dark); }
+    p { margin: 0; color: var(--ink); text-align: justify; }
+    .lead { font-size: 8.5pt; color: var(--ink-muted); }
+
+    /* Grids & Cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8.5px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9.5px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; align-items: start; }
+    .card {
+      border-radius: 9px; padding: 8.5px 10.5px; border: 1px solid var(--border); background: var(--surface);
+    }
+    .card-blue  { background: var(--primary-soft); border-color: var(--primary-border); }
+    .card-green { background: var(--success-soft); border-color: var(--success-border); }
+    .card-amber { background: var(--warn-soft);    border-color: var(--warn-border); }
+    .card-red   { background: var(--danger-soft);  border-color: var(--danger-border); }
+    .card-title { font-size: 8.6pt; font-weight: 750; color: var(--primary-dark); margin: 0 0 3px 0; }
+    .metric-big { font-size: 13.4pt; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 2px; }
+    .card p, .card li { font-size: 8.05pt; line-height: 1.38; color: #334155; text-align: left; }
+    .card ul { margin: 3px 0 0 0; padding-left: 14px; }
+    .card li { margin-bottom: 2px; }
+
+    /* Abstract & Callouts */
+    .abstract-box {
+      border-radius: 9px; padding: 9.5px 12.5px; background: var(--surface);
+      border: 1px solid var(--border); border-left: 4px solid var(--primary);
+    }
+    .abstract-label {
+      font-size: 7.6pt; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--primary); margin-bottom: 3.5px;
+    }
+    .abstract-box p { font-size: 8.3pt; line-height: 1.4; color: #1e293b; }
+
+    .callout {
+      border-radius: 8px; padding: 7.5px 11.5px; border-left: 4px solid var(--primary); background: var(--primary-soft);
+    }
+    .callout-amber { border-left-color: #d97706; background: var(--warn-soft); }
+    .callout-green { border-left-color: #059669; background: var(--success-soft); }
+    .callout-red   { border-left-color: #dc2626; background: var(--danger-soft); }
+    .callout-title { font-size: 8.4pt; font-weight: 750; color: var(--primary-dark); margin: 0 0 2.5px 0; }
+    .callout p, .callout li { font-size: 8.05pt; line-height: 1.38; color: #334155; text-align: left; }
+    .callout ul { margin: 2.5px 0 0 0; padding-left: 15px; }
+
+    /* Equations */
+    .eq-box {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 6.5px 12px; display: flex; justify-content: space-between; align-items: center;
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 9pt; color: #0f172a;
+    }
+    .eq-num { font-family: Inter, sans-serif; font-size: 7.8pt; color: var(--ink-subtle); font-weight: 600; }
+
+    /* Figures */
+    .figure-box {
+      border: 1px solid var(--border); border-radius: 10px; background: #ffffff;
+      padding: 8px 10px 6px 10px;
+    }
+    .figure-caption { margin-top: 4px; text-align: center; font-size: 7.6pt; color: var(--ink-subtle); line-height: 1.32; }
+
+    /* Tables */
+    table {
+      width: 100%; border-collapse: separate; border-spacing: 0;
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden; font-size: 7.75pt;
+    }
+    thead th {
+      background: #f1f5f9; color: var(--primary-dark); text-align: right;
+      font-weight: 750; padding: 5px 7.5px; border-bottom: 1px solid var(--border);
+    }
+    thead th:first-child, tbody td:first-child { text-align: left; }
+    tbody td {
+      padding: 4.3px 7.5px; border-bottom: 1px solid #eef2f7; vertical-align: middle;
+      color: #334155; line-height: 1.28; text-align: right;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.hl { background: #ecfdf5; font-weight: 700; }
+    tbody tr.hl td { color: #065f46; }
+    tbody tr.sub { background: #f8fafc; font-style: italic; }
+    .tc { text-align: center !important; }
+
+    code {
+      font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 7.4pt; background: var(--code-bg); color: #0f172a;
+      padding: 1px 3.5px; border-radius: 3px; border: 1px solid #e2e8f0;
+    }
+    .terminal {
+      background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 8px 11px;
+      font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 7.3pt; line-height: 1.42; white-space: pre-wrap;
+    }
+    .terminal .c { color: #94a3b8; }
+    .terminal .g { color: #34d399; font-weight: 700; }
+    .terminal .b { color: #7dd3fc; }
+    .terminal .y { color: #fbbf24; font-weight: 700; }
+    .badge {
+      display: inline-block; font-size: 6.8pt; font-weight: 700; padding: 1.3px 5.5px;
+      border-radius: 999px; white-space: nowrap;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-blue  { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-red   { background: #fee2e2; color: #991b1b; }
+    .refs { margin: 0; padding-left: 16px; font-size: 7.15pt; line-height: 1.31; color: #334155; }
+    .refs li { margin-bottom: 2.1px; text-align: left; }
+    ul.compact { margin: 2px 0 0 0; padding-left: 16px; }
+    ul.compact li { margin-bottom: 2.5px; font-size: 8.2pt; line-height: 1.36; text-align: justify; }
+    .quote-box {
+      border-radius: 8px; padding: 8px 12px; background: #f8fafc;
+      border: 1px solid #cbd5e1; border-left: 4px solid #1d4ed8;
+      font-style: italic; font-size: 8.1pt; line-height: 1.42; color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: TITLE, ABSTRACT & INTRODUCTION ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="hero-pill">Preprint Draft v0.6 · arXiv-Ready Candidate</span>
+        <span class="hero-tag">cs.LG / cs.CL / cs.AR</span>
+      </div>
+      <h1>BTc-BitNet: Multiscale Shift-Add Recurrence for Ternary Language Models with Reduced KV Cache</h1>
+      <div class="hero-meta">
+        <span><strong>Author:</strong> Ivan Souza (<code>iva@nsouza.com</code>)</span>
+        <span><strong>Affiliation:</strong> Independent Researcher, Brasília, Brazil</span>
+        <span><strong>Date:</strong> December 30, 2026</span>
+        <span><strong>Version:</strong> Draft v0.6</span>
+      </div>
+    </header>
+
+    <div class="grid-3">
+      <div class="card card-green">
+        <div class="metric-big" style="color:#047857;">-49.4% KV · 49/50 NIAH</div>
+        <div class="card-title">LFM3-1.7B Global Swap (D3-Multi)</div>
+        <p>Replacing 3/6 Global layers cuts 16K GPU KV from 194.5 to 98.5 MiB (+36 KiB state), reaches <strong>98.0% NIAH</strong> (Wilson 95% CI 89.5&ndash;99.6%; 20/20 at 16K) and beats base PT PPL (20.12 vs. 20.66).</p>
+      </div>
+      <div class="card card-blue">
+        <div class="metric-big" style="color:#1d4ed8;">45.63 PPL · Frozen ROM</div>
+        <div class="card-title">Fair 2&times;2 Factorial (3 Seeds)</div>
+        <p>Frozen multiscale <strong>BTc 1.0</strong> (45.63&plusmn;0.03) matches/edges pure BitNet (45.69&plusmn;0.06, -75% KV) and tracks Dyadic/FP32 EMA within +0.15/+0.17 PPL with 0 mults.</p>
+      </div>
+      <div class="card card-amber">
+        <div class="metric-big" style="color:#b45309;">0.393 &mu;s · 22&times; Less Bias</div>
+        <div class="card-title">Audited Q12 &amp; Grouped AVX2</div>
+        <p>1-op Q12 rounding cuts 16K-step shift bias 22&times; (0.9999994 cos); channel-grouped immediate <code>vpsrad</code> runs D=4096 in 0.393 &mu;s (16 KiB state, 0 mul, 0 <code>vpsravd</code>).</p>
+      </div>
+    </div>
+
+    <div class="abstract-box">
+      <div class="abstract-label">Abstract</div>
+      <p>
+        Ternary language models such as BitNet b1.58 eliminate floating-point multiplications in linear projections via weights in {&minus;1, 0, +1}, yet full-attention layers still accumulate an <em>O</em>(<em>T</em>) Key-Value (KV) cache that dominates RAM at long contexts. We present the first investigation of Roman Black's 25-year-old <strong>Binary Time Constant (BTc 1.0 / BTc 1.5)</strong> 1-bit shift-add audio encoding algorithm as a multiscale recurrent state-space operator (<strong>BTc-SSM</strong>) inside ternary language models across twelve controlled empirical studies. First, we document clear <strong>negative results</strong>: post-hoc 1-bit BTc fails on uncorrelated pretrained weights (<code>LFM3-1.7B</code>, <code>Qwen4 LoRA</code>) and existing KV caches (<code>SmolLM2-135M</code>), while trit-flip damping degrades BitNet QAT. Second, embedding BTc natively inside BitNet b1.58 yields <strong>BTc-BitNet</strong>: on official 3-seed <strong>WikiText-2</strong>, a fair 2&times;2 factorial ablation under an identical frozen compile-time multiscale shift bank isolates each design choice—dyadic shift decay adds only +0.02 PPL over continuous FP32 EMA (45.48 vs. 45.46), and 1-bit polarity input adds only +0.15 PPL, leaving frozen <strong>BTc 1.0</strong> (<strong>45.63&plusmn;0.03</strong> PPL, 0 mults, 0 branches) competitive with pure BitNet b1.58 (45.69&plusmn;0.06) while eliminating 75% of KV cache. On 48-token MQAR, the 1:1 hybrid reaches <strong>87.14%</strong> vs. 77.97%. Third, we audit Q12 arithmetic-shift negative bias over 16,384 steps: 1-op round-to-nearest cuts DC bias <strong>22&times;</strong> (0.99999943 cosine vs. FP64), and channel-grouped immediate-shift AVX2 (<code>vpsrad $2..$6</code>, 0 mul, 0 float, 0 <code>vpsravd</code>) executes a D=4096 layer in <strong>0.393 &mu;s/step</strong> with <strong>16 KiB</strong> state. Finally, surgical distillation on pretrained <code>LFM3-1.7B</code> replacing <strong>3 of 6 Global Full-Attention layers</strong> cuts measured 16K GPU KV cache by <strong>49.4%</strong> (194.5 &rarr; 98.5 MiB + 36 KiB state). With multilingual EN/PT/Code distillation (768K tokens, <strong>D3-Multi</strong>), Portuguese OOD perplexity recovers from +63.3% (33.74) to <strong>20.12</strong> (<strong>&minus;2.6%</strong> below the 20.66 baseline), while an expanded <strong>50-trial Needle-in-a-Haystack</strong> suite achieves <strong>29/30 (96.7%, 95% CI 83.3&ndash;99.4%)</strong> at 4K and <strong>20/20 (100.0%, 95% CI 83.9&ndash;100.0%)</strong> at 16K—<strong>49/50 (98.0%, 95% CI 89.5&ndash;99.6%)</strong> combined.
+      </p>
+    </div>
+
+    <div class="section-title"><span class="section-num">1</span><h2>Introduction &amp; Contributions</h2></div>
+    <p>
+      Deploying Large Language Models (LLMs) on commodity CPUs and edge devices is jointly bottlenecked by weight bandwidth and KV-cache capacity. Microsoft's BitNet b1.58 (Ma et al., 2024) shrinks dense weights to 1.58-bit ternary values {&minus;1, 0, +1} trained via Straight-Through Estimators (STE), replacing matrix multiplications with additions and subtractions. Yet at 64K&ndash;256K contexts, FP16/Q8_0 KV caches across every attention layer eclipse ternary weights by an order of magnitude (e.g., 16.0 GiB FP16 KV vs. ~1.4 GiB ternary weights for a 7B GQA model at 128K). Hybrid architectures such as Jamba, Qwen4, and LFM3 mitigate this by interleaving constant-state mixers with sparse global attention, yet standard SSMs (Mamba, Gated DeltaNet) still rely on floating-point exponential decays and element-wise multiplications at every token step.
+    </p>
+    <p>
+      We investigate whether <strong>Roman Black's Binary Time Constant (BTc 1.0 / BTc 1.5)</strong>—a 1-bit embedded audio synthesis algorithm from 2001 using strictly integer additions, subtractions, and power-of-two bit shifts—can serve as a native multiplier-free recurrent state-space layer for ternary LLMs. Our contributions are:
+    </p>
+    <ul class="compact">
+      <li><strong>Empirical Falsification of Post-Hoc BTc (Exp. 1&ndash;3a):</strong> We measure weight and KV autocorrelations on <code>LFM3-1.7B</code>, <code>Qwen4 LoRA</code>, and <code>SmolLM2-135M</code>, establishing exact boundaries where post-hoc 1-bit BTc fails and why trit-flip damping harms QAT.</li>
+      <li><strong>BTc-SSM &amp; Fair 2&times;2 Factorial Ablations (Exp. 4&ndash;5, 7&ndash;8b):</strong> We formalize BTc 1.0/1.5 inside BitNet b1.58, audit shift-init bias, and isolate dyadic decay (+0.02 PPL), 1-bit spikes (+0.15 PPL), and frozen ROM multiscale shifts on 3-seed official WikiText-2.</li>
+      <li><strong>Audited Q12 Rounding &amp; Grouped Immediate-Shift AVX2 (Exp. 6 &amp; 9):</strong> We quantify and fix Q12 shift bias over 16K steps (22&times; lower DC bias), prove a 0-mul/0-<code>vpsravd</code> C99 mixer at 0.393 &mu;s (16 KiB state), and verify bit-exact real-audio VAD deployment.</li>
+      <li><strong>1.7B Global-Attention Surgery, Multilingual Recovery &amp; 50-Trial NIAH (Sec. 7&ndash;8):</strong> Replacing 3/6 global layers in <code>LFM3-1.7B</code> cuts measured 16K GPU KV cache by <strong>49.4%</strong>, recovers PT OOD PPL to <strong>&minus;2.6%</strong> vs. baseline, and achieves <strong>49/50 (98.0%)</strong> NIAH retrieval.</li>
+    </ul>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 1 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 2: ARCHITECTURE & FORMULATION ==================== -->
+<section class="page">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">2</span><h2>Method: Multiscale BTc-SSM &amp; Hybrid BTc-BitNet</h2></div>
+    <p>
+      In Roman Black's original BTc encoder (2001), a single GPIO pin drives an analog RC low-pass filter whose exponential charging curve is discretized using a <em>binary</em> time constant &alpha; = 2<sup>&minus;k</sup>. At each step, the voltage moves 1/2<sup>k</sup> of the remaining distance toward the target rail using only a subtraction, an arithmetic right shift (<code>&gt;&gt; k</code>), and an addition. In the <strong>BTc 1.5</strong> variant, whenever the input bit reverses polarity relative to the previous step, the step size halves to 2<sup>&minus;(k+1)</sup>, cutting high-frequency ripple by 50% without slowing sustained transitions.
+    </p>
+
+    <h3>2.1 Mathematical Formulation of the BTc-SSM Layer</h3>
+    <p class="lead">Given hidden states <strong>x</strong><sub>t</sub> &isin; &Ropf;<sup>D</sup>, every linear map uses BitNet b1.58 ternary quantization with per-token INT8 activations:</p>
+    <div class="eq-box">
+      <span>BitLinear(<strong>x</strong>) = Q<sub>8</sub>(RMSNorm(<strong>x</strong>)) &middot; (&gamma; &middot; clip(round(<strong>W</strong> / &gamma;), &minus;1, +1))<sup>T</sup>, &nbsp;&nbsp; &gamma; = mean(|<strong>W</strong>|)</span>
+      <span class="eq-num">(1)</span>
+    </div>
+    <p class="lead">Each channel <em>j</em> &isin; {1, &hellip;, <em>D</em>} converts its projected drive into a 1-bit polarity spike <em>u</em><sub>t,j</sub> &isin; {&minus;1, +1} via STE, paired with an integer shift <em>k</em><sub>j</sub> &isin; {1, &hellip;, 6} (giving memory horizons of 2<sup>k</sup> &isin; [2, 64] tokens; Exp. 8 shows frozen compile-time shifts match or outperform learned shifts):</p>
+    <div class="eq-box">
+      <span><em>u</em><sub>t,j</sub> = sign<sub>STE</sub>(BitLinear<sub>in</sub>(<strong>x</strong><sub>t</sub>)<sub>j</sub>) &isin; {&minus;1, +1}, &nbsp;&nbsp;&nbsp; <em>k</em><sub>j</sub> &isin; {2, &hellip;, 6} &nbsp;(learned via &sigma;(&theta;<sub>j</sub>) or frozen ROM bank)</span>
+      <span class="eq-num">(2)</span>
+    </div>
+    <p class="lead">The recurrent state <em>v</em><sub>t,j</sub> &isin; [&minus;1, +1] updates purely by binary shift-add. <strong>BTc 1.0</strong> uses fixed <em>s</em><sub>t,j</sub> = <em>k</em><sub>j</sub> (zero branches), whereas <strong>BTc 1.5</strong> applies half-step damping on bit reversal:</p>
+    <div class="eq-box">
+      <span><em>v</em><sub>t,j</sub> = <em>v</em><sub>t&minus;1,j</sub> + (<em>u</em><sub>t,j</sub> &minus; <em>v</em><sub>t&minus;1,j</sub>) &middot; 2<sup>&minus;s<sub>t,j</sub></sup>, &nbsp;&nbsp; where &nbsp; s<sub>t,j</sub> = <em>k</em><sub>j</sub> &nbsp;(BTc 1.0) &nbsp;or&nbsp; <em>k</em><sub>j</sub> + &Iopf;[<em>u</em><sub>t,j</sub> &ne; <em>u</em><sub>t&minus;1,j</sub>] &nbsp;(BTc 1.5)</span>
+      <span class="eq-num">(3)</span>
+    </div>
+
+    <div class="figure-box">
+      <svg viewBox="0 0 760 214" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BTc-BitNet Hybrid Architecture">
+        <defs>
+          <marker id="ar-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" /></marker>
+          <marker id="ar-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#047857" /></marker>
+          <marker id="ar-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" /></marker>
+        </defs>
+        <rect x="6" y="6" width="292" height="202" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
+        <rect x="6" y="6" width="292" height="27" rx="10" fill="#0f172a" />
+        <rect x="6" y="19" width="292" height="14" fill="#0f172a" />
+        <text x="152" y="23" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">A. BTc-BitNet 3:1 Macro Block (-75% KV)</text>
+
+        <rect x="26" y="44" width="252" height="31" rx="7" fill="#ecfdf5" stroke="#34d399" stroke-width="1.3" />
+        <text x="152" y="57" text-anchor="middle" fill="#065f46" font-size="9.3" font-weight="700">Layers 0, 1, 2: BTc-SSM + BitFFN</text>
+        <text x="152" y="69" text-anchor="middle" fill="#047857" font-size="7.9">O(1) State (0 KV Cache) · 0 Recurrence Mults</text>
+
+        <line x1="152" y1="75" x2="152" y2="88" stroke="#047857" stroke-width="1.6" marker-end="url(#ar-g)" />
+
+        <rect x="26" y="90" width="252" height="31" rx="7" fill="#ecfdf5" stroke="#34d399" stroke-width="1.3" />
+        <text x="152" y="103" text-anchor="middle" fill="#065f46" font-size="9.3" font-weight="700">Frozen Multiscale Bank (k &isin; {2..6})</text>
+        <text x="152" y="115" text-anchor="middle" fill="#047857" font-size="7.9">Channel-Grouped Immediate Shifts (ROM)</text>
+
+        <line x1="152" y1="121" x2="152" y2="134" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ar-b)" />
+
+        <rect x="26" y="136" width="252" height="33" rx="7" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.3" />
+        <text x="152" y="150" text-anchor="middle" fill="#1e3a8a" font-size="9.3" font-weight="700">Layer 3: BitLinear RoPE Attention + BitFFN</text>
+        <text x="152" y="162" text-anchor="middle" fill="#1d4ed8" font-size="7.9">Exact Long-Range Retrieval (25% of Layers)</text>
+
+        <text x="152" y="192" text-anchor="middle" fill="#64748b" font-size="7.9" font-weight="600">Repeat &times; N/4 blocks (or 1:1 for peak MQAR)</text>
+
+        <line x1="298" y1="60" x2="324" y2="60" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ar-s)" />
+
+        <rect x="330" y="6" width="424" height="202" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.3" />
+        <rect x="330" y="6" width="424" height="27" rx="10" fill="#1d4ed8" />
+        <rect x="330" y="19" width="424" height="14" fill="#1d4ed8" />
+        <text x="542" y="23" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="700">B. Inside a BTc-SSM Cell (Shift-Add Integer Core)</text>
+
+        <rect x="344" y="52" width="66" height="36" rx="7" fill="#f1f5f9" stroke="#94a3b8" />
+        <text x="377" y="68" text-anchor="middle" fill="#0f172a" font-size="9.3" font-weight="700">x_t</text>
+        <text x="377" y="80" text-anchor="middle" fill="#475569" font-size="7.5">RMSNorm</text>
+
+        <line x1="410" y1="70" x2="430" y2="70" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ar-b)" />
+
+        <rect x="432" y="46" width="98" height="48" rx="7" fill="#eff6ff" stroke="#60a5fa" />
+        <text x="481" y="64" text-anchor="middle" fill="#1e3a8a" font-size="8.9" font-weight="700">BitLinear_in</text>
+        <text x="481" y="77" text-anchor="middle" fill="#1d4ed8" font-size="7.9">{-1, 0, +1} &rarr; sign</text>
+        <text x="481" y="88" text-anchor="middle" fill="#475569" font-size="7.4">u_t &isin; {-1, +1}</text>
+
+        <line x1="530" y1="70" x2="552" y2="70" stroke="#047857" stroke-width="1.6" marker-end="url(#ar-g)" />
+
+        <rect x="554" y="42" width="114" height="62" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.5" />
+        <text x="611" y="59" text-anchor="middle" fill="#34d399" font-size="8.8" font-weight="700">BTc Integrator</text>
+        <text x="611" y="73" text-anchor="middle" fill="#f8fafc" font-size="7.6" font-family="monospace">v += (u-v+rnd)&gt;&gt;sh</text>
+        <text x="611" y="86" text-anchor="middle" fill="#94a3b8" font-size="7.2">k (1.0) or k+[rev] (1.5)</text>
+        <text x="611" y="98" text-anchor="middle" fill="#fbbf24" font-size="7.2">0 MUL · 0 FLOAT</text>
+
+        <path d="M 611 104 L 611 125 L 570 125 L 570 106" fill="none" stroke="#34d399" stroke-width="1.4" marker-end="url(#ar-g)" />
+        <text x="590" y="137" text-anchor="middle" fill="#047857" font-size="7.5" font-weight="700">State v_t (Q12)</text>
+
+        <line x1="668" y1="70" x2="684" y2="70" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#ar-b)" />
+
+        <rect x="686" y="48" width="58" height="44" rx="7" fill="#eff6ff" stroke="#60a5fa" />
+        <text x="715" y="67" text-anchor="middle" fill="#1e3a8a" font-size="8.3" font-weight="700">BitLin</text>
+        <text x="715" y="79" text-anchor="middle" fill="#1d4ed8" font-size="7.7">out + res</text>
+
+        <rect x="344" y="150" width="398" height="46" rx="7" fill="#fffbeb" stroke="#fde68a" />
+        <text x="354" y="166" fill="#92400e" font-size="8.1" font-weight="700">Why BTc fits BitNet natively:</text>
+        <text x="354" y="179" fill="#475569" font-size="7.8">1) Ternary Q&middot;K^T suffers dot-product noise; BTc is natively designed for 1-bit {-1,+1} streams.</text>
+        <text x="354" y="190" fill="#475569" font-size="7.8">2) Frozen channel-grouped shifts eliminate both float multiplies and variable vector shifts (Exp. 9).</text>
+      </svg>
+      <div class="figure-caption">Figure 1 — (A) Hybrid 3:1 BTc-BitNet macro block cutting KV cache by 75%; (B) internal Q12 shift-add BTc-SSM cell with unbiased rounding.</div>
+    </div>
+
+    <h3>2.2 Bare-Metal Integer Core &amp; Projected 7B Memory Scaling at 128K Context</h3>
+    <div class="two-col">
+      <div class="terminal"><span class="c">/* Unbiased Q12 C99 core: 0 mul, 0 float */</span>
+<span class="b">int8_t</span>  u      = (acc &gt;= 0) ? 1 : -1;
+<span class="b">int32_t</span> target = (u &gt; 0) ? 4096 : -4096;
+<span class="b">uint8_t</span> sh     = K_SHIFT[j]; <span class="c">/* ROM */</span>
+<span class="g">if (u != last_u[j]) sh++;</span> <span class="c">/* BTc 1.5 */</span>
+<span class="y">state[j] += (target - state[j] + (1 &lt;&lt; (sh-1))) &gt;&gt; sh;</span></div>
+      <div>
+        <p style="font-size:8.2pt;">Because BTc layers replace 4 attention projections (<code>Q,K,V,O</code>) with 2 (<code>in,out</code>) and store only a fixed vector <code>state[D]</code>, memory savings compound at long contexts. Table 1 projects a 7B model (32 layers, GQA 8 KV heads &times; 128) at 128K tokens (storage projection; quality at 128K remains to be tested):</p>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>7B Model Projection (@ 128K Context, FP16 KV)</th><th>Weight RAM</th><th>KV Cache @ 128K</th><th>BTc State*</th><th>Total RAM</th><th>DRAM Read/Tok</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Standard Transformer (Q4_K_M, 32 Attn)</td><td>~4.30 GiB</td><td>16.00 GiB</td><td>—</td><td>~20.30 GiB</td><td>100% (32 KV)</td></tr>
+        <tr><td>Microsoft BitNet b1.58 Pure (32 Attn)</td><td>~1.40 GiB</td><td>16.00 GiB</td><td>—</td><td>~17.40 GiB</td><td>100% (32 KV)</td></tr>
+        <tr><td>BTc-BitNet Hybrid 1:1 (16 BTc + 16 Attn)</td><td>~1.25 GiB</td><td>8.00 GiB (-50%)</td><td>256 / 384 KiB</td><td>~9.25 GiB</td><td><strong>2&times; less KV</strong></td></tr>
+        <tr class="hl"><td>BTc-BitNet Hybrid 3:1 (24 BTc + 8 Attn)</td><td>~1.20 GiB</td><td>4.00 GiB (-75%)</td><td>384 / 576 KiB</td><td>~5.20 GiB</td><td>4&times; less KV</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:7.45pt; color:#64748b; margin-top:-3px;">*Audited C99 state footprint at D=4096: <strong>16 KiB/layer</strong> for channel-grouped BTc 1.0 (<code>int32 state[D]</code> only, Exp. 9) or <strong>24 KiB/layer</strong> for BTc 1.5 (<code>int32</code> state + <code>int8</code> last_u + <code>uint8</code> shift = 6 B/ch, Exp. 6).</p>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 2 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 3: NEGATIVE RESULTS ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">3</span><h2>Negative Results: Where Post-Hoc BTc Fails in LLMs</h2></div>
+    <p>
+      Before modifying model architectures, we rigorously tested whether Roman Black's BTc algorithm can be applied <em>post-hoc</em> to compress weights or KV caches of existing pretrained LLMs, or used as an optimizer damper during BitNet QAT. All three hypotheses were empirically falsified on real model tensors—establishing clear boundaries for where BTc does and does not work.
+    </p>
+
+    <h3>3.1 Experiment 1: Post-Training Weight Compression (LFM3-1.7B &amp; Qwen4 LoRA)</h3>
+    <p class="lead">We extracted 8 representative 2D weight tensors each from <code>LFM3-1.7B-Q8_0.gguf</code> (dequantized to FP32) and <code>Qwen4-35B-A3B-Uncensored-Heretic-v3-LoRA.gguf</code> (FP16/BF16), measuring weight reconstruction error and matrix-vector output cosine similarity (<strong>Y</strong> = <strong>WX</strong>).</p>
+
+    <table>
+      <thead>
+        <tr><th>Quantization Method</th><th>LFM3 W_RMSE</th><th>LFM3 Wx_Cos</th><th>Qwen4 LoRA W_RMSE</th><th>Qwen4 LoRA Wx_Cos</th><th>Verdict</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Q4_0 (4.5 bpw, group 32)</td><td>0.0984</td><td>0.9950</td><td>0.1204</td><td>0.9932</td><td><span class="badge badge-blue">Reference</span></td></tr>
+        <tr><td>Q2_0 (2.5 bpw, group 32)</td><td>0.4023</td><td>0.9277</td><td>0.4550</td><td>0.9153</td><td><span class="badge badge-blue">2-bit Ref</span></td></tr>
+        <tr class="hl"><td>BitNet b1.58 (group 64)</td><td>0.5239</td><td>0.8804</td><td>0.6274</td><td>0.8125</td><td><span class="badge badge-green">Best &le;1.6b</span></td></tr>
+        <tr><td>Sign 1-bit (group 64)</td><td>0.6116</td><td>0.7860</td><td>0.6989</td><td>0.6897</td><td><span class="badge badge-amber">1-bit Base</span></td></tr>
+        <tr><td>BTc 1.0 raw, k=1 (1.0 bpw)</td><td>1.7657</td><td>0.5982</td><td>2.4492</td><td>0.4805</td><td><span class="badge badge-red">Fails</span></td></tr>
+        <tr><td>BTc 1.5 raw, k=2 (1.0 bpw)</td><td>0.8603</td><td>0.6025</td><td>0.9462</td><td>0.5593</td><td><span class="badge badge-red">Fails</span></td></tr>
+        <tr><td>BTc 1.5 SVD col-sort, k=2 (1.0 bpw)</td><td>0.8441</td><td>0.6180</td><td>0.8863</td><td>0.6147</td><td><span class="badge badge-red">Fails</span></td></tr>
+        <tr class="sub"><td>BTc 1.5 per-row sort (oracle ceiling)</td><td>0.0853</td><td>0.9963</td><td>0.3768</td><td>0.9217</td><td><span class="badge badge-amber">Needs index</span></td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:8.2pt;">
+      <strong>Root cause:</strong> Measured lag-1 autocorrelation across adjacent columns is <strong>+0.0000</strong> in <code>LFM3-1.7B</code> and <strong>+0.0097</strong> in <code>Qwen4 LoRA</code>—pretrained weight rows behave like uncorrelated white noise. When continuity is artificially restored (per-row sorted oracle), 1-bit BTc 1.5 reaches <strong>0.9963 cosine</strong> (surpassing Q4_0's 0.9950), confirming BTc's theoretical fidelity on smooth signals—but storing per-row permutation indices would destroy the bit budget.
+    </p>
+
+    <h3>3.2 Experiment 2: Post-Training 1-Bit KV Cache Compression (SmolLM2-135M)</h3>
+    <p class="lead">We hooked all 30 attention layers of <code>HuggingFaceTB/SmolLM2-135M</code> (Llama architecture, RoPE + GQA) on a 514-token technical sequence (preserving the token-0 attention sink), measuring temporal lag-1 autocorrelation, end-to-end perplexity (PPL), and KL divergence against FP32.</p>
+
+    <table>
+      <thead>
+        <tr><th>KV Cache Compression Method (All 30 Layers)</th><th>Eval PPL</th><th>&Delta;PPL</th><th>KLD vs FP32</th><th>K_cos</th><th>V_cos</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>FP32 Baseline (16/32 bits/val)</td><td>48.637</td><td>+0.000</td><td>0.0000</td><td>1.0000</td><td>1.0000</td></tr>
+        <tr class="hl"><td>Q4_0 (4.5 bits/val, group 32)</td><td>52.735</td><td>+4.097</td><td>0.1309</td><td>0.9892</td><td>0.9938</td></tr>
+        <tr><td>Sign 1-bit per-channel (pre-RoPE, 1.0 bit)</td><td>253.428</td><td>+204.791</td><td>1.9875</td><td>0.9615</td><td>0.8287</td></tr>
+        <tr><td>Q2_0 (2.5 bits/val, group 32)</td><td>477.283</td><td>+428.646</td><td>2.5743</td><td>0.8944</td><td>0.9213</td></tr>
+        <tr><td>BTc 1.5, k=2 (1.0 bit, pre-RoPE)</td><td>774.495</td><td>+725.858</td><td>3.1356</td><td>0.9261</td><td>0.7193</td></tr>
+        <tr><td>BTc 1.0, k=2 (1.0 bit, pre-RoPE)</td><td>1,280.761</td><td>+1,232.123</td><td>3.6803</td><td>0.9370</td><td>0.7722</td></tr>
+        <tr><td>BTc 1.5, k=1 (1.0 bit, pre-RoPE vs. post-RoPE)</td><td>10,058 / 27,188</td><td>+10K / +27K</td><td>5.74 / 6.84</td><td>0.888 / 0.853</td><td>0.673 / 0.664</td></tr>
+        <tr><td>BTc 1.0, k=1 (1.0 bit, pre-RoPE)</td><td>1,698,613.0</td><td>+1.70M</td><td>11.0097</td><td>0.7719</td><td>0.6422</td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:8.2pt;">
+      <strong>Insight:</strong> Although real Keys exhibit strong temporal lag-1 autocorrelation (<strong>+0.8319</strong> pre-RoPE; <strong>+0.8204</strong> post-RoPE) compared to Values (<strong>+0.3229</strong>), most correlation comes from a static per-channel DC offset. Once removed, token-to-token residuals jump too abruptly (especially in <code>V</code>) for an un-oversampled 1-bit RC filter—even after rail calibration to 2.0&ndash;2.5&sigma; on 916 tokens. Crucially, <strong>BTc 1.5 outperformed BTc 1.0 by 169&times; in PPL at k=1</strong> and confirmed pre-RoPE superiority over post-RoPE (10.1K vs. 27.2K PPL).
+    </p>
+
+    <div class="callout callout-red">
+      <div class="callout-title">3.3 Experiment 3a: BTc 1.5 as a BitNet QAT Trit-Flip Damper Also Failed</div>
+      <p>
+        We tested applying BTc 1.5's half-step rule directly to BitNet b1.58 latent weights during AdamW QAT (halving <code>&Delta;w</code> whenever a weight crossed a ternary boundary <code>{-1, 0, +1}</code>). On a 4-layer causal LM, this <strong>worsened validation PPL from 18.32 to 18.74</strong> and <em>increased</em> late-stage trit flips from <strong>0.106% to 0.174%</strong>, because damping steps near the quantization threshold traps latent weights oscillating right on the boundary.
+      </p>
+    </div>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 3 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 4: POSITIVE FINDINGS (8L ABLATION & MQAR) ==================== -->
+<section class="page">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">4</span><h2>Main Results: Hybrid BTc-BitNet Ablations &amp; Associative Recall</h2></div>
+    <p>
+      In sharp contrast to post-hoc compression, embedding BTc as a <em>native recurrent state-space layer</em> trained end-to-end inside BitNet b1.58 produced consistent improvements across depth, KV efficiency, and associative recall.
+    </p>
+
+    <h3>4.1 Experiment 4: 8-Layer Hybrid Ratio Ablation (Character-Level LM, 420 KB Corpus)</h3>
+    <p class="lead">We trained six 8-layer architectures (<code>dim=160</code>, <code>heads=4</code>, <code>seq=128</code>, 420 AdamW steps, cosine schedule, identical seed 42) on 369.6K training / 50.4K validation characters of mixed Portuguese prose and source code.</p>
+
+    <table>
+      <thead>
+        <tr><th>8-Layer Architecture</th><th>Params</th><th>Val Loss</th><th>Val PPL</th><th>&Delta; vs BitNet</th><th>KV Saved</th><th>KV @ 100K</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>FP32 Transformer (8&times; Attn)</td><td>2.12M</td><td>2.7623</td><td>15.84</td><td>&minus;1.48</td><td>0%</td><td>488.3 MB</td></tr>
+        <tr><td>BitNet b1.58 Pure (8&times; Attn)</td><td>2.12M</td><td>2.8519</td><td>17.32</td><td>—</td><td>0%</td><td>488.3 MB</td></tr>
+        <tr><td>BTc-BitNet 1.0 · 1:1 (4 BTc + 4 Attn)</td><td>1.92M</td><td>2.7555</td><td>15.73</td><td>&minus;1.59</td><td>50%</td><td>244.1 MB</td></tr>
+        <tr><td>BTc-BitNet 1.0 · 3:1 (6 BTc + 2 Attn)</td><td>1.81M</td><td>2.7550</td><td>15.72</td><td>&minus;1.60</td><td>75%</td><td>122.1 MB</td></tr>
+        <tr class="hl"><td>BTc-BitNet 1.5 · 3:1 (6 BTc1.5 + 2 Attn)</td><td>1.81M</td><td>2.7488</td><td>15.62</td><td>&minus;1.70</td><td>75%</td><td>122.1 MB</td></tr>
+        <tr><td>BTc-BitNet 1.0 · 100% (8 BTc, 0 Attn)</td><td>1.71M</td><td>2.7625</td><td>15.84</td><td>&minus;1.48</td><td>100%</td><td>0.0 MB</td></tr>
+      </tbody>
+    </table>
+
+    <div class="figure-box">
+      <svg viewBox="0 0 760 176" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Learned k_shift distribution and MQAR accuracy">
+        <rect x="6" y="4" width="356" height="168" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+        <text x="184" y="21" text-anchor="middle" fill="#0f172a" font-size="9.4" font-weight="700">A. Final Binary Shifts k (BTc 1.5 3:1 · 960 Channels)</text>
+        <line x1="44" y1="140" x2="342" y2="140" stroke="#94a3b8" stroke-width="1" />
+        <line x1="44" y1="34" x2="44" y2="140" stroke="#94a3b8" stroke-width="1" />
+        <text x="39" y="142" text-anchor="end" fill="#64748b" font-size="7.5">0</text>
+        <text x="39" y="112" text-anchor="end" fill="#64748b" font-size="7.5">100</text>
+        <text x="39" y="82" text-anchor="end" fill="#64748b" font-size="7.5">200</text>
+        <text x="39" y="52" text-anchor="end" fill="#64748b" font-size="7.5">300</text>
+        <line x1="44" y1="110" x2="342" y2="110" stroke="#e2e8f0" stroke-dasharray="3 3" />
+        <line x1="44" y1="80" x2="342" y2="80" stroke="#e2e8f0" stroke-dasharray="3 3" />
+        <line x1="44" y1="50" x2="342" y2="50" stroke="#e2e8f0" stroke-dasharray="3 3" />
+        <rect x="62" y="64" width="38" height="76" rx="4" fill="#38bdf8" />
+        <text x="81" y="59" text-anchor="middle" fill="#0369a1" font-size="8" font-weight="700">253</text>
+        <text x="81" y="152" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">k=2</text>
+        <text x="81" y="163" text-anchor="middle" fill="#64748b" font-size="7">(~4 tok)</text>
+        <rect x="118" y="83" width="38" height="57" rx="4" fill="#60a5fa" />
+        <text x="137" y="78" text-anchor="middle" fill="#1d4ed8" font-size="8" font-weight="700">189</text>
+        <text x="137" y="152" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">k=3</text>
+        <text x="137" y="163" text-anchor="middle" fill="#64748b" font-size="7">(~8 tok)</text>
+        <rect x="174" y="82" width="38" height="58" rx="4" fill="#818cf8" />
+        <text x="193" y="77" text-anchor="middle" fill="#4338ca" font-size="8" font-weight="700">193</text>
+        <text x="193" y="152" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">k=4</text>
+        <text x="193" y="163" text-anchor="middle" fill="#64748b" font-size="7">(~16 tok)</text>
+        <rect x="230" y="45" width="38" height="95" rx="4" fill="#10b981" />
+        <text x="249" y="40" text-anchor="middle" fill="#047857" font-size="8" font-weight="700">317</text>
+        <text x="249" y="152" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">k=5</text>
+        <text x="249" y="163" text-anchor="middle" fill="#64748b" font-size="7">(~32 tok)</text>
+        <rect x="286" y="136" width="38" height="4" rx="2" fill="#047857" />
+        <text x="305" y="131" text-anchor="middle" fill="#047857" font-size="8" font-weight="700">8</text>
+        <text x="305" y="152" text-anchor="middle" fill="#334155" font-size="8" font-weight="700">k=6</text>
+        <text x="305" y="163" text-anchor="middle" fill="#64748b" font-size="7">(~64 tok)</text>
+
+        <rect x="374" y="4" width="380" height="168" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+        <text x="564" y="21" text-anchor="middle" fill="#0f172a" font-size="9.4" font-weight="700">B. MQAR Associative Recall Accuracy (Exp. 5A · 1,920 Queries)</text>
+        <text x="510" y="50" text-anchor="end" fill="#065f46" font-size="8.2" font-weight="700">BTc1.5 1:1 (-50% KV)</text>
+        <rect x="516" y="38" width="179" height="17" rx="4" fill="#10b981" />
+        <text x="700" y="50" fill="#065f46" font-size="8.2" font-weight="800">87.1%</text>
+        <text x="510" y="76" text-anchor="end" fill="#334155" font-size="8.2">BitNet b1.58 (4&times; Attn)</text>
+        <rect x="516" y="64" width="160" height="17" rx="4" fill="#3b82f6" />
+        <text x="681" y="76" fill="#1e3a8a" font-size="8.2" font-weight="700">78.0%</text>
+        <text x="510" y="102" text-anchor="end" fill="#334155" font-size="8.2">BTc1.5 3:1 (1 Attn)</text>
+        <rect x="516" y="90" width="107" height="17" rx="4" fill="#818cf8" />
+        <text x="628" y="102" fill="#4338ca" font-size="8.2" font-weight="700">52.3%</text>
+        <text x="510" y="128" text-anchor="end" fill="#64748b" font-size="8.2">FP32 Attn (same steps)</text>
+        <rect x="516" y="116" width="42" height="17" rx="4" fill="#94a3b8" />
+        <text x="563" y="128" fill="#475569" font-size="8.2" font-weight="700">20.5%</text>
+        <text x="510" y="154" text-anchor="end" fill="#991b1b" font-size="8.2" font-weight="700">BTc1.5 100% (0 Attn)</text>
+        <rect x="516" y="142" width="15" height="17" rx="3" fill="#ef4444" />
+        <text x="536" y="154" fill="#991b1b" font-size="8.2" font-weight="700">7.2%</text>
+      </svg>
+      <div class="figure-caption">Figure 2 — (A) Final shift distribution in Exp. 4 (Exp. 8 shows this U-shape is conferred by sigmoid(linspace) initialization); (B) 48-token MQAR associative recall demonstrating hybrid synergy.</div>
+    </div>
+
+    <p style="font-size:8.35pt;">
+      At 8 layers, <strong>BTc-BitNet 1.5 (3:1) achieved the lowest validation perplexity overall (15.62)</strong>—outperforming pure BitNet b1.58 by <strong>&minus;1.70 PPL</strong>, edging out BTc 1.0 (15.72) and the FP32 Transformer (15.84) with 14.6% fewer parameters and 75% less KV cache. Channels span fast (<code>k=2</code>, ~4 tokens) and slow (<code>k=5..6</code>, ~32&ndash;64 tokens) horizons (Fig. 2A); in Section 5.2 (Exp. 8/8b), we audit initialization sensitivity and show that freezing this multiscale spread in ROM is competitive with or better than learning it.
+    </p>
+
+    <h3>4.2 Experiment 5A: Short-Context Multi-Query Associative Recall (MQAR, 48 Tokens)</h3>
+    <p style="font-size:8.35pt;">
+      Character-level LM favors local n-grams—explaining why even 100% BTc tied FP32 (15.84 PPL). To probe key-value addressing, we evaluated 48-token <strong>MQAR</strong> (6 random key&ndash;value pairs separated by distractors, 4 RoPE layers, <code>dim=96</code>, 450 steps, 1,920 held-out queries; long-context 4K/16K retrieval is evaluated separately at 1.7B scale in Section 8). As shown in Figure 2B:
+    </p>
+    <div class="callout callout-green">
+      <div class="callout-title">Mechanistic Hypothesis: Complementary Local Propagation + Sparse Attention</div>
+      <p>
+        Solving MQAR typically relies on an <em>induction circuit</em> (Olsson et al., 2022): copying key <em>K</em><sub>i</sub> into the adjacent value token <em>V</em><sub>i</sub>, then retrieving <em>V</em><sub>i</sub> when <em>K</em><sub>i</sub> reappears. In the interleaved <strong>1:1 hybrid</strong> (<code>[BTc, Attn, BTc, Attn]</code>), BTc 1.5 plausibly offloads local previous-token propagation in <em>O</em>(1) without multiplications, allowing ternary attention layers to reach <strong>87.14%</strong> recall (val loss 0.4134) vs. <strong>77.97%</strong> for pure BitNet b1.58 (0.6151), though causal head-ablation interventions remain future work. Meanwhile, <strong>100% BTc</strong> collapses to <strong>7.19%</strong>, confirming sparse attention remains essential for arbitrary retrieval.
+      </p>
+    </div>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 4 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 5: WIKITEXT-2 (3 SEEDS) & FAIR 2x2 FACTORIAL (EXP 8 & 8b) ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">5</span><h2>Public WikiText-2 (3 Seeds) &amp; Fair 2&times;2 Factorial Ablation</h2></div>
+
+    <h3>5.1 Experiment 7: Official Public WikiText-2 Across 3 Independent Random Seeds</h3>
+    <p>
+      To verify generalization on a standard public benchmark, we trained four 8-layer RoPE architectures (<code>dim=128</code>, <code>heads=4</code>, <code>seq=128</code>, <code>bs=24</code>, 220 steps = 675.8K tokens/seed) across <strong>3 independent seeds (42, 123, 777)</strong> on official <code>Salesforce/wikitext</code> (<code>wikitext-2-raw-v1</code>; 2.54M train / 265.7K val BPE tokens via <code>SmolLM2</code>, top-2,048 vocab fit strictly on train). Validation is deterministic over 122,880 non-overlapping held-out tokens.
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>8-Layer Model (WikiText-2 · 3 Seeds)</th><th>Params</th><th>Val Loss (mean &plusmn; std)</th><th>Val PPL (mean &plusmn; std)</th><th>&Delta;PPL vs BitNet</th><th>KV Saved</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>FP32 Transformer (8&times; Attn, RoPE)</td><td>1.84M</td><td>3.7448 &plusmn; 0.0121</td><td>42.30 &plusmn; 0.51</td><td>&minus;7.42%</td><td>0%</td></tr>
+        <tr><td>BitNet b1.58 Pure (8&times; Attn, RoPE)</td><td>1.84M</td><td>3.8218 &plusmn; 0.0012</td><td>45.69 &plusmn; 0.06</td><td>—</td><td>0%</td></tr>
+        <tr class="hl"><td>BTc-BitNet 1.5 · 1:1 (4 BTc1.5 + 4 Attn)</td><td>1.71M (-7.1%)</td><td>3.8243 &plusmn; 0.0155</td><td>45.81 &plusmn; 0.71</td><td>+0.26%</td><td>50%</td></tr>
+        <tr class="hl"><td>BTc-BitNet 1.5 · 3:1 (6 BTc1.5 + 2 Attn)</td><td>1.64M (-10.7%)</td><td>3.8287 &plusmn; 0.0046</td><td>46.00 &plusmn; 0.21</td><td>+0.68%</td><td>75%</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.2 Experiments 8 &amp; 8b: Shift-Init Audit &amp; Fair 2&times;2 Factorial Matrix (3 Seeds)</h3>
+    <p>
+      First, computing the exact step-0 distribution of <code>linspace(-1.8, 2.2)</code> through <code>sigmoid</code> yields <code>k=2: 186, k=3: 162, k=4: 162, k=5: 252, k=6: 6</code>—matching Exp. 7's post-training mean (<code>189 / 158 / 160 / 257 / 4</code>) and refuting spontaneous emergence. Second, to avoid confounding initialization with recurrence design, <strong>Exp. 8b</strong> evaluates a <strong>strictly matched 2&times;2 factorial matrix</strong> (input precision: continuous <code>tanh</code> vs. 1-bit <code>sign</code>; decay: continuous FP32 &alpha; vs. dyadic 2<sup>&minus;k</sup>; damping: BTc 1.0 vs. 1.5) all sharing the <strong>exact same frozen <code>linspace(-1.8, 2.2)</code> time-constant bank</strong> and ternary <code>BitLinear158</code> projections across seeds 42, 123, 777:
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>3:1 Recurrent Mixer (WikiText-2 · 3 Seeds · Identical Ternary Backbone)</th><th>Input / Decay</th><th>Recurrence Ops</th><th>Val Loss (mean &plusmn; std)</th><th>Val PPL (mean &plusmn; std)</th><th>&Delta; vs Cont. EMA</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Continuous EMA · Frozen multiscale</strong> (Exp. 8b)</td><td>FP32 <code>tanh</code> / FP32 &alpha;</td><td>1 mul/ch</td><td>3.8168 &plusmn; 0.0096</td><td><strong>45.46 &plusmn; 0.43</strong></td><td>—</td></tr>
+        <tr><td><strong>Dyadic EMA · Frozen multiscale</strong> (Exp. 8b)</td><td>FP32 <code>tanh</code> / 2<sup>&minus;k</sup></td><td>0 mul (shift)</td><td>3.8174 &plusmn; 0.0081</td><td><strong>45.48 &plusmn; 0.37</strong></td><td>+0.02 PPL (+0.04%)</td></tr>
+        <tr class="hl"><td><strong>BTc 1.0 · Frozen multiscale ROM</strong> (Exp. 8b)</td><td>1-bit <code>sign</code> / 2<sup>&minus;k</sup></td><td>0 mul · 0 branch</td><td>3.8206 &plusmn; 0.0006</td><td><strong>45.63 &plusmn; 0.03</strong></td><td>+0.17 PPL (+0.37%)</td></tr>
+        <tr class="hl"><td><strong>BTc 1.5 · Frozen multiscale ROM</strong> (Exp. 8)</td><td>1-bit <code>sign</code> / 2<sup>&minus;k/[k+1]</sup></td><td>0 mul · half-step</td><td>3.8278 &plusmn; 0.0033</td><td>45.96 &plusmn; 0.15</td><td>+0.50 PPL (+1.10%)</td></tr>
+        <tr class="sub"><td><em>Init control (Exp. 8):</em> BTc 1.0 · Uniform init (<code>k_raw=0</code>, learned)</td><td>1-bit / learned</td><td>0 mul</td><td>3.8281 &plusmn; 0.0035</td><td>45.98 &plusmn; 0.16</td><td>+0.52 PPL</td></tr>
+        <tr class="sub"><td><em>Init control (Exp. 8):</em> BTc 1.5 · Single fixed scale (<code>k=3</code>)</td><td>1-bit / fixed k=3</td><td>0 mul</td><td>3.8327 &plusmn; 0.0069</td><td>46.19 &plusmn; 0.32</td><td>+0.73 PPL</td></tr>
+        <tr class="sub"><td><em>Init control (Exp. 8):</em> Continuous EMA · Uniform init (learned)</td><td>FP32 / learned</td><td>1 mul/ch</td><td>3.8341 &plusmn; 0.0059</td><td>46.25 &plusmn; 0.28</td><td>+0.79 PPL</td></tr>
+        <tr class="sub"><td><em>Init control (Exp. 8):</em> BTc 1.5 · Uniform init (<code>k_raw=0</code>, learned)</td><td>1-bit / learned</td><td>0 mul</td><td>3.8386 &plusmn; 0.0039</td><td>46.46 &plusmn; 0.18</td><td>+1.00 PPL</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-green">
+      <div class="callout-title">Four Clean Factorizations from Exp. 8 &amp; 8b (Descriptive Mean &plusmn; Std, n = 3 Seeds)</div>
+      <ul>
+        <li><strong>Multiscale frozen bank is the largest lever (&minus;0.50 to &minus;0.79 PPL):</strong> Giving any operator the frozen multiscale bank beats uniform learned initialization across the board—and eliminates shift training/storage entirely (compile-time ROM constants).</li>
+        <li><strong>Dyadic shift decay costs virtually zero (+0.02 PPL):</strong> Replacing FP32 multiplicative decay with integer right-shifts (<code>Dyadic EMA</code> 45.48 vs. <code>Continuous EMA</code> 45.46) lies well inside seed noise (&plusmn;0.37 vs. &plusmn;0.43 PPL).</li>
+        <li><strong>1-bit polarity input adds only +0.15 PPL and beats pure BitNet b1.58:</strong> Frozen <strong>BTc 1.0</strong> (<strong>45.63 &plusmn; 0.03</strong>) stays within +0.15 PPL of Dyadic EMA, shows <strong>12&times; tighter inter-seed variance</strong>, and numerically edges pure BitNet b1.58 (45.69 &plusmn; 0.06) while eliminating <strong>75% of KV cache</strong> and 10.7% of parameters. (Because <em>n</em>=3 seeds precludes formal equivalence proofs, we report exact means and standard deviations.)</li>
+        <li><strong>BTc 1.0 vs. BTc 1.5 trade-off:</strong> On clean WikiText-2 BPE tokens, branch-free BTc 1.0 edges BTc 1.5 (45.63 vs. 45.96) and enables grouped immediate-shift SIMD (Exp. 9); BTc 1.5's polarity-reversal damping remains beneficial on high-ripple signals (Exp. 2 &amp; 4).</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 5 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 6: BARE-METAL C99 HARDWARE VERIFICATION (EXP 6 & VAD) ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">6</span><h2>Bare-Metal C99 Verification (7B Mixer &amp; Real-Audio VAD)</h2></div>
+
+    <h3>6.1 Experiment 6: Isolated 7B-Class Sequence-Mixer Micro-Benchmark (1K to 64K, Single Core AVX2)</h3>
+    <p>
+      To quantify isolated single-token (<code>T=1</code>) sequence-mixer latency at 7B scale (<code>D=4096</code>, GQA 32 Q / 8 KV heads &times; 128), we benchmarked one core of an <strong>Intel Core i7-13700T</strong> (DDR5, <code>gcc -O3 -march=native</code>) comparing our audited <code>btc15_ssm_decode_step</code> kernel against a 2-pass <strong>AVX2+FMA+F16C</strong> GQA attention baseline (~24.2 GB/s DDR5 at 64K):
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Context Length (Isolated Mixer, D=4096)</th><th>FP16 KV Size</th><th>Attn FP16 (AVX2+F16C)</th><th>Attn FP32 (AVX2)</th><th>BTc 1.5-SSM (24 KiB)</th><th>Kernel Ratio</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1,024 tokens (1K · L3-resident)</td><td>4.0 MiB</td><td>301.4 &mu;s</td><td>392.6 &mu;s</td><td><strong>0.98 &mu;s</strong></td><td><strong>306&times;</strong></td></tr>
+        <tr><td>4,096 tokens (4K · DDR5 spill)</td><td>16.0 MiB</td><td>1,873.5 &mu;s</td><td>3,461.5 &mu;s</td><td><strong>0.98 &mu;s</strong></td><td><strong>1,903&times;</strong></td></tr>
+        <tr><td>16,384 tokens (16K · DRAM-bound)</td><td>64.0 MiB</td><td>7,994.0 &mu;s</td><td>14,662.7 &mu;s</td><td><strong>0.98 &mu;s</strong></td><td><strong>8,121&times;</strong></td></tr>
+        <tr><td>32,768 tokens (32K · DRAM-bound)</td><td>128.0 MiB</td><td>17,301.7 &mu;s</td><td>32,748.8 &mu;s</td><td><strong>0.98 &mu;s</strong></td><td><strong>17,576&times;</strong></td></tr>
+        <tr class="hl"><td>65,536 tokens (64K · DRAM-bound)</td><td>256.0 MiB</td><td>42,299.7 &mu;s</td><td>73,341.1 &mu;s</td><td>0.98 &mu;s (10,922&times; less mem)</td><td>42,971&times;*</td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:8.0pt;">
+      <strong>Assembly audit &amp; Amdahl's Law scope (*):</strong> GCC auto-vectorized <code>btc15_ssm_decode_step</code> into <strong>107 pure-integer AVX2 instructions</strong> (<code>vpcmpgtd</code>, <code>vpblendvb</code>, <code>vpsubd</code>, <code>vpsravd</code>, <code>vpaddd</code>) with <strong>0 <code>mul/imul/vmul</code></strong> and <strong>0 float ops</strong>, holding a constant <strong>0.98 &mu;s</strong> latency and <strong>24 KiB</strong> state. <em>Crucially, the 42,971&times; ratio applies strictly to the isolated recurrent/attention kernel</em>—excluding linear projections, FFN, norms, and LM head. By Amdahl's Law, replacing 75% of attention layers bounds whole-model decode speedup to <strong>1.60&times;&ndash;3.48&times;</strong> when attention accounts for 50&ndash;95% of decode time (up to 4.00&times; at 100%), while the dominant practical gain at 64K&ndash;128K is fitting 4&times; longer contexts in RAM without DRAM/swap exhaustion.
+    </p>
+
+    <h3>6.2 End-to-End Real-Audio Proof: Zero-Multiply, Zero-Float C99 Speech VAD</h3>
+    <p>
+      To verify end-to-end bit-exact deployment from PyTorch STE training to bare-metal C99, we trained a 32-neuron BTc-SSM Voice Activity Detector (VAD) on <strong>140 real Brazilian Portuguese speech WAVs</strong> (110 train / 30 held-out speakers) mixed with pink/white noise, 60 Hz hum, and keyboard clicks (90 held-out 4 s scenes at 16 kHz, 10 ms frames), using exclusively 32-bit integer shift-add arithmetic with dyadic weights {&minus;1, &minus;&frac12;, &minus;&frac14;, 0, +&frac14;, +&frac12;, +1}.
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Real-Audio VAD Model (90 Held-Out Scenes)</th><th>Accuracy</th><th>F1 Score</th><th>Precision</th><th>FPR</th><th>Mults / Frame</th><th>Model Size</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Simple RMS Energy Threshold (oracle thr)</td><td>74.12%</td><td>57.55%</td><td>45.10%</td><td>27.40%</td><td>160</td><td>4 B</td></tr>
+        <tr><td>GRU-FP32 Baseline (32 units)</td><td>96.19%</td><td>91.33%</td><td>91.67%</td><td>2.34%</td><td>4,640</td><td>19,332 B</td></tr>
+        <tr class="hl"><td>BTc 1.0-SSM (Pure INT C99, BTc 1.5 front)</td><td>94.86%</td><td>87.85%</td><td>91.73%</td><td>2.15%</td><td>0</td><td>~304 B</td></tr>
+        <tr><td>BTc 1.5-SSM (Pure INT C99, BTc 1.5 front)</td><td>94.33%</td><td>86.52%</td><td>91.02%</td><td>2.30%</td><td>0</td><td>~304 B</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="terminal"><span class="c"># gcc -O3 -Wall -Wextra -o btc_ssm_vad btc_ssm_vad.c</span>
+Binary size (ELF):   <span class="b">17 KB</span> (weights: <span class="b">~304 bytes</span>)
+objdump btc_vad_step: <span class="b">480</span> x86_64 instructions
+  mul / imul ops:    <span class="g">0</span>   |  float / SSE ops: <span class="g">0</span>
+Bit-exact Python&harr;C:  <span class="g">400/400 frames (max_diff = 0)</span>
+Latency (1 core):    <span class="g">1.068 &mu;s / 10ms (9,359&times; RT)</span></div>
+      <div class="card card-blue">
+        <div class="card-title">Key Hardware Takeaways</div>
+        <ul>
+          <li><strong>Zero quantization collapse:</strong> PyTorch STE &rarr; pure Q8/Q12 C99 dropped F1 by only <strong>0.01%</strong> (87.86% &rarr; 87.85%).</li>
+          <li><strong>Lower FPR than GRU-FP32:</strong> 2.15% vs. 2.34% on clicks and hum, with <strong>63&times; smaller weights</strong> and <strong>0 mults</strong>.</li>
+          <li><strong>Modality insight:</strong> BTc 1.0 edged out BTc 1.5 in 100 Hz VAD onset recall, matching Exp. 8b's WikiText-2 result.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 6 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 7: EXP 9 — Q12 SHIFT BIAS & GROUPED IMMEDIATE AVX2 ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">6.3</span><h2>Experiment 9: Q12 Shift-Bias Audit &amp; Grouped Immediate-Shift AVX2</h2></div>
+    <p>
+      In two's-complement arithmetic, right-shifting negative residuals floors toward &minus;&infin; (e.g., <code>1 &gt;&gt; 3 == 0</code> while <code>-1 &gt;&gt; 3 == -1</code>), potentially introducing a negative DC bias over long sequences when replacing PyTorch float simulation with the C99 Q12 kernel. Simultaneously, Exp. 8b's finding that <strong>frozen multiscale shifts in ROM</strong> match or outperform learned shifts invites a hardware optimization: physically sorting channels into contiguous shift buckets (<code>k = 2, 3, 4, 5, 6</code>) so every bucket compiles to an <strong>immediate AVX2 shift</strong> (<code>vpsrad $imm8</code>), eliminating variable shift vectors (<code>vpsravd</code>), the <code>k_shift[]</code> array, and—for BTc 1.0—the <code>last_u[]</code> array.
+    </p>
+
+    <h3>Q12 Integer Drift Audit Over 16,384 Steps vs. Exact FP64 Reference (D = 4096)</h3>
+    <p class="lead">We drove all 4,096 channels across 16,384 steps with zero-mean balanced &plusmn;1 sequences in Q12 (rails &plusmn;4096) under the exact Exp. 8b shift proportions, comparing four integer shift strategies against exact FP64 recurrence:</p>
+
+    <table>
+      <thead>
+        <tr><th>Q12 Integer Update Rule (16,384 Steps · D = 4096)</th><th>Extra Ops</th><th>Mean DC Bias</th><th>RMSE vs FP64</th><th>Max |Err|</th><th>Cosine vs FP64</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Pure arithmetic shift: <code>diff &gt;&gt; sh</code></td><td>0</td><td>&minus;0.002625</td><td>0.003250</td><td>0.012414</td><td>0.99992493</td></tr>
+        <tr class="hl"><td><strong>Round-to-nearest:</strong> <code>(diff + (1 &lt;&lt; (sh-1))) &gt;&gt; sh</code></td><td><strong>1 add (const)</strong></td><td><strong>+0.000121 (22&times; &darr;)</strong></td><td><strong>0.000283 (11.5&times; &darr;)</strong></td><td>0.002179</td><td><strong>0.99999943</strong></td></tr>
+        <tr><td>Symmetric truncation toward zero</td><td>2&ndash;3 ops</td><td><strong>+0.000000</strong></td><td>0.000462</td><td>0.003132</td><td>0.99999899</td></tr>
+        <tr class="hl"><td>Error-feedback remainder accumulator</td><td>1 state buf</td><td><strong>+0.000001</strong></td><td><strong>0.000200</strong></td><td>0.001332</td><td><strong>0.99999973</strong></td></tr>
+      </tbody>
+    </table>
+
+    <div class="figure-box">
+      <svg viewBox="0 0 760 156" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Channel-grouped immediate-shift AVX2 architecture vs variable shift">
+        <rect x="4" y="4" width="372" height="148" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+        <text x="190" y="21" text-anchor="middle" fill="#0f172a" font-size="9.2" font-weight="750">A. Channel-Grouped Static Layout (BTc 1.0 ROM)</text>
+        <!-- Grouped buckets bar -->
+        <rect x="20" y="36" width="84" height="30" rx="5" fill="#38bdf8" />
+        <text x="62" y="49" text-anchor="middle" fill="#0c4a6e" font-size="7.8" font-weight="750">k=2 (992 ch)</text>
+        <text x="62" y="60" text-anchor="middle" fill="#0c4a6e" font-size="7" font-family="monospace">vpsrad $2</text>
+
+        <rect x="108" y="36" width="74" height="30" rx="5" fill="#60a5fa" />
+        <text x="145" y="49" text-anchor="middle" fill="#ffffff" font-size="7.8" font-weight="750">k=3 (864)</text>
+        <text x="145" y="60" text-anchor="middle" fill="#e0f2fe" font-size="7" font-family="monospace">vpsrad $3</text>
+
+        <rect x="186" y="36" width="74" height="30" rx="5" fill="#818cf8" />
+        <text x="223" y="49" text-anchor="middle" fill="#ffffff" font-size="7.8" font-weight="750">k=4 (864)</text>
+        <text x="223" y="60" text-anchor="middle" fill="#e0e7ff" font-size="7" font-family="monospace">vpsrad $4</text>
+
+        <rect x="264" y="36" width="96" height="30" rx="5" fill="#10b981" />
+        <text x="312" y="49" text-anchor="middle" fill="#ffffff" font-size="7.8" font-weight="750">k=5..6 (1,376)</text>
+        <text x="312" y="60" text-anchor="middle" fill="#d1fae5" font-size="7" font-family="monospace">vpsrad $5/$6</text>
+
+        <rect x="20" y="78" width="340" height="62" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
+        <text x="30" y="94" fill="#065f46" font-size="8" font-weight="750">Hardware gains from compile-time channel grouping:</text>
+        <text x="30" y="108" fill="#334155" font-size="7.6">&bull; Zero k_shift[] reads &amp; zero last_u[] buffer &rarr; 16 KiB/layer (vs. 24 KiB).</text>
+        <text x="30" y="120" fill="#334155" font-size="7.6">&bull; Eliminates variable vector shift (vpsravd) &rarr; immediate vpsrad $imm8.</text>
+        <text x="30" y="132" fill="#334155" font-size="7.6">&bull; In FPGA/ASIC: hardwired bit-slice wiring (zero barrel shifters).</text>
+
+        <!-- Right Panel: Single-Core Latency Comparison -->
+        <rect x="386" y="4" width="370" height="148" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+        <text x="571" y="21" text-anchor="middle" fill="#0f172a" font-size="9.2" font-weight="750">B. AVX2 Kernel Latency @ D=4096 (Idle Single Core)</text>
+
+        <!-- Bars: x0=516, scale 220px = 0.70 us -->
+        <text x="510" y="54" text-anchor="end" fill="#334155" font-size="7.8" font-weight="700">BTc 1.5 + Rounding</text>
+        <rect x="516" y="42" width="188" height="18" rx="4" fill="#64748b" />
+        <text x="709" y="54" fill="#334155" font-size="7.8" font-weight="700">0.59 &mu;s</text>
+        <text x="522" y="54" fill="#fff" font-size="7">vpsravd + rnd</text>
+
+        <text x="510" y="84" text-anchor="end" fill="#1e3a8a" font-size="7.8" font-weight="700">BTc 1.5 Var-Shift</text>
+        <rect x="516" y="72" width="154" height="18" rx="4" fill="#3b82f6" />
+        <text x="675" y="84" fill="#1e3a8a" font-size="7.8" font-weight="700">0.489 &mu;s</text>
+        <text x="522" y="84" fill="#fff" font-size="7">vpsravd (Exp. 6)</text>
+
+        <text x="510" y="114" text-anchor="end" fill="#065f46" font-size="7.9" font-weight="750">BTc 1.0 Grouped Imm</text>
+        <rect x="516" y="102" width="124" height="18" rx="4" fill="#10b981" />
+        <text x="645" y="114" fill="#065f46" font-size="8" font-weight="800">0.393 &mu;s (1.24&times;)</text>
+        <text x="522" y="114" fill="#fff" font-size="7">vpsrad $2..$6 + rnd</text>
+
+        <text x="571" y="140" text-anchor="middle" fill="#64748b" font-size="7.3">Consistent 1.24&times; speedup preserved under host load (0.586 vs. 0.726 &mu;s)</text>
+      </svg>
+      <div class="figure-caption">Figure 3 — Exp. 9: (A) Static channel-grouped BTc 1.0 layout using compile-time immediate shifts; (B) single-core AVX2 latency at D=4096 (200K iterations).</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="terminal"><span class="c"># objdump -d exp9_shift_bias_and_grouped_c99 (btc10_grouped_imm_step)</span>
+Total instructions: <span class="b">275</span> (unrolled across 5 shift buckets)
+mul / imul / vmul:  <span class="g">0</span>   |  float / SSE ops: <span class="g">0</span>
+variable vpsravd:   <span class="g">0</span>   |  immediate shifts: <span class="y">vpsrad $0x2..$0x6</span>
+Inline rounding:    <span class="g">vpaddd + vpsrad $k</span> (const half-LSB)
+State footprint:    <span class="g">16 KiB / layer</span> (D=4096, int32 state only)</div>
+      <div class="card card-green">
+        <div class="card-title">Practical Takeaway for Production Kernels</div>
+        <ul>
+          <li><strong>1-op rounding solves Q12 drift:</strong> Adding a constant half-LSB before shifting cuts 16K-step DC bias <strong>22&times;</strong> (&minus;0.002625 &rarr; +0.000121) and yields <strong>0.99999943</strong> cosine fidelity vs. FP64 with zero extra memory.</li>
+          <li><strong>Immediate shifts beat variable shifts by 1.24&times;:</strong> Even <em>including</em> inline rounding, grouped <code>btc10_grouped_imm_step</code> runs in <strong>0.393 &mu;s/step</strong> vs. 0.489 &mu;s for unrounded <code>vpsravd</code>—and maps directly to hardwired bit-slices in FPGA/ASIC.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 7 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 8: 1.7B SLIDING-ATTENTION DISTILLATION & KV CLARIFICATION ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">7</span><h2>1.7B-Scale Layer-Swap Distillation on LFM3-1.7B (Sliding Attention)</h2></div>
+    <p>
+      To test whether BTc 1.5-SSM + BitNet 1.58 scales to a billion-parameter foundation model on a single 24 GB NVIDIA L4 GPU (~3.4 GB BF16 weights), we performed MOHAWK-style two-stage surgical distillation on the 24-layer <code>LiquidAI/LFM3-1.7B</code> checkpoint (<code>hidden_size=2048</code>, <code>262K</code> context): 13 <code>ShortConv</code> layers, 5 <code>Sliding Attention</code> layers (<code>4, 8, 12, 16, 20</code>; fixed <code>window=256</code>), and 6 <code>Global Full-Attention</code> layers (<code>2, 6, 10, 14, 18, 22</code>).
+    </p>
+
+    <div class="callout callout-amber">
+      <div class="callout-title">Important Accounting Clarification: Sliding vs. Global KV Cache at Long Contexts</div>
+      <p>
+        Although the five <code>Sliding Attention</code> layers represent 5/11 (45.5%) of attention layers by count, their cache is capped at <code>window=256</code> tokens. Under equal KV head dimensions, replacing all five saves <em>E</em>(<em>T</em>) = 5&middot;min(<em>T</em>, 256) / (6<em>T</em> + 5&middot;min(<em>T</em>, 256)): <strong>45.45% at 256 tokens</strong>, <strong>4.95% at 4K</strong>, and only <strong>0.16% at 128K</strong>. Rounds A&ndash;C below therefore validate <em>surgical distillation feasibility and OOD generalization</em>; achieving real long-context KV reduction requires replacing the <strong>Global Full-Attention layers</strong>, which we directly test and measure in <strong>Section 8</strong>.
+      </p>
+    </div>
+
+    <h3>7.1 Rounds A &amp; B: Single-Layer Pilots and the Narrow-Domain OOD Caveat</h3>
+    <p class="lead">Keeping the 24-layer backbone frozen, Stage 1 aligns operator outputs (MSE + Cosine) and Stage 2 distills top-64 teacher logits via KL. Rounds A &amp; B used ~40K cached WikiText-2 tokens (<code>seq=256</code>); Round B added 32 disjoint <code>FineWeb-Edu</code> OOD blocks.</p>
+
+    <table>
+      <thead>
+        <tr><th>LFM3-1.7B Surgery Run (Distilled on 40K WikiText-2 Tokens)</th><th>Eval Split</th><th>Baseline PPL</th><th>Stage 1 (MSE)</th><th>Stage 2 (KL)</th><th>&Delta; vs Base</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Round A · Layer 7 (<code>ShortConv</code>, 1/24 layers)</td><td>WikiText-2 (in-dom)</td><td>39.378</td><td>39.861</td><td>42.306</td><td>+7.44%</td></tr>
+        <tr><td>Round A · Layer 4 (<code>Sliding Attn</code>, 1/24 layers)</td><td>WikiText-2 (in-dom)</td><td>39.378</td><td>42.399</td><td><strong>37.084</strong></td><td>&minus;5.83%</td></tr>
+        <tr><td>Round B · All 5 <code>Sliding Attn</code> (<code>4,8,12,16,20</code>)</td><td>WikiText-2 (in-dom)</td><td>36.991</td><td>52.643</td><td>41.530</td><td>+12.27%</td></tr>
+        <tr class="sub"><td>Round B · All 5 <code>Sliding Attn</code> (<code>4,8,12,16,20</code>)</td><td>FineWeb-Edu (OOD)</td><td>29.804</td><td>54.941</td><td>40.479</td><td><strong>+35.82%</strong></td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:8.05pt;">
+      <strong>Takeaway:</strong> Round A's apparent &minus;2.294 PPL gain on Layer 4 reflected narrow-domain adaptation to WikiText-2. When all five Sliding Attention layers were swapped simultaneously (Round B), unseen <code>FineWeb-Edu</code> prose remained +35.82% above baseline—proving that 40K narrow-domain tokens are insufficient for general recovery.
+    </p>
+
+    <h3>7.2 Round C: 1.075M-Token Online FineWeb-Edu Distillation &amp; Strict WikiText-2 OOD</h3>
+    <p>
+      Round C replaced cached batch repetition with <strong>online Top-64 KL</strong> (frozen BF16 teacher + student in L4 VRAM, ~10 GB / 24 GB) across <strong>350 steps</strong> (<code>bs=12</code>, <code>seq=256</code> = <strong>1,075,200 unique FineWeb-Edu tokens</strong>; linear warmup + cosine decay <code>5e-4 &rarr; 5e-5</code>; 19.2 min wall-clock) after 500 Stage 1 steps/layer, evaluating 32 disjoint <code>FineWeb-Edu</code> blocks and 32 completely untouched <code>WikiText-2</code> (OOD) blocks along the trajectory.
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Round C Checkpoint (All 5 Sliding Attn Swapped)</th><th>S2 Tokens Seen</th><th>FineWeb-Edu Val</th><th>&Delta; FineWeb</th><th>WikiText-2 OOD</th><th>&Delta; OOD</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>LFM3-1.7B Original Baseline</strong> (intact BF16)</td><td>—</td><td><strong>29.799</strong></td><td>0.00%</td><td><strong>37.017</strong></td><td>0.00%</td></tr>
+        <tr><td>Post-Stage 1 (MSE + Cosine, 500 steps/layer)</td><td>0</td><td>40.118</td><td>+34.63%</td><td>56.197</td><td>+51.81%</td></tr>
+        <tr><td>Post-Stage 2 Online KL · Step 87</td><td>267,264</td><td>36.172</td><td>+21.39%</td><td>47.613</td><td>+28.63%</td></tr>
+        <tr><td>Post-Stage 2 Online KL · Step 175</td><td>537,600</td><td>32.833</td><td>+10.18%</td><td><strong>40.700</strong></td><td><strong>+9.95%</strong></td></tr>
+        <tr><td>Post-Stage 2 Online KL · Step 262</td><td>804,864</td><td><strong>32.461</strong></td><td><strong>+8.93%</strong></td><td>41.044</td><td>+10.88%</td></tr>
+        <tr class="hl"><td>Post-Stage 2 Online KL · Step 350 (Final)</td><td>1,075,200</td><td>32.478</td><td>+8.99%</td><td>40.776</td><td>+10.16%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 8 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 9: ROUND C LEARNING CURVE & GENERATION ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">7.3</span><h2>Round C Learning Curve &amp; Coherent ChatML Generation</h2></div>
+
+    <div class="figure-box">
+      <svg viewBox="0 0 760 194" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1.075M-token online KL learning curve on LFM3-1.7B">
+        <rect x="4" y="4" width="752" height="186" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+        <text x="380" y="21" text-anchor="middle" fill="#0f172a" font-size="9.6" font-weight="750">Online KL Recovery Curve (All 5 Sliding Attention Layers Replaced · 1.075M Unique FineWeb-Edu Tokens)</text>
+
+        <line x1="72" y1="36" x2="535" y2="36" stroke="#e2e8f0" stroke-dasharray="3 3" />
+        <line x1="72" y1="69.5" x2="535" y2="69.5" stroke="#e2e8f0" stroke-dasharray="3 3" />
+        <line x1="72" y1="103" x2="535" y2="103" stroke="#e2e8f0" stroke-dasharray="3 3" />
+        <line x1="72" y1="136.5" x2="535" y2="136.5" stroke="#e2e8f0" stroke-dasharray="3 3" />
+        <line x1="72" y1="153" x2="535" y2="153" stroke="#64748b" stroke-width="1.1" />
+        <line x1="72" y1="36" x2="72" y2="153" stroke="#64748b" stroke-width="1.1" />
+
+        <text x="65" y="39" text-anchor="end" fill="#475569" font-size="7.5">60</text>
+        <text x="65" y="72" text-anchor="end" fill="#475569" font-size="7.5">50</text>
+        <text x="65" y="106" text-anchor="end" fill="#475569" font-size="7.5">40</text>
+        <text x="65" y="139" text-anchor="end" fill="#475569" font-size="7.5">30</text>
+        <text x="24" y="96" text-anchor="middle" fill="#334155" font-size="7.9" font-weight="700" transform="rotate(-90 24 96)">Validation PPL</text>
+
+        <text x="88" y="166" text-anchor="middle" fill="#475569" font-size="7.4">0 (S1)</text>
+        <text x="195" y="166" text-anchor="middle" fill="#475569" font-size="7.4">267K</text>
+        <text x="303" y="166" text-anchor="middle" fill="#475569" font-size="7.4">538K</text>
+        <text x="411" y="166" text-anchor="middle" fill="#475569" font-size="7.4">805K</text>
+        <text x="519" y="166" text-anchor="middle" fill="#475569" font-size="7.4">1.075M</text>
+        <text x="303" y="180" text-anchor="middle" fill="#334155" font-size="7.7" font-weight="700">Unique FineWeb-Edu Tokens Seen in Online Stage 2 KL Distillation</text>
+
+        <line x1="72" y1="113" x2="535" y2="113" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.7" />
+        <line x1="72" y1="137" x2="535" y2="137" stroke="#047857" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.7" />
+
+        <polyline fill="none" stroke="#1d4ed8" stroke-width="2.4" points="88,48.5 195,77.5 303,100.7 411,99.5 519,100.4" />
+        <circle cx="88" cy="48.5" r="3.5" fill="#1d4ed8" />
+        <circle cx="195" cy="77.5" r="3.5" fill="#1d4ed8" />
+        <circle cx="303" cy="100.7" r="3.5" fill="#1d4ed8" />
+        <circle cx="411" cy="99.5" r="3.5" fill="#1d4ed8" />
+        <circle cx="519" cy="100.4" r="3.8" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2" />
+        <text x="95" y="45" fill="#1e3a8a" font-size="7.3" font-weight="700">56.2</text>
+        <text x="200" y="73" fill="#1e3a8a" font-size="7.3" font-weight="700">47.6</text>
+        <text x="303" y="94" text-anchor="middle" fill="#1e3a8a" font-size="7.3" font-weight="700">40.7</text>
+        <text x="524" y="92" text-anchor="end" fill="#1e3a8a" font-size="7.5" font-weight="800">40.8 (+10.2%)</text>
+
+        <polyline fill="none" stroke="#059669" stroke-width="2.4" points="88,102.6 195,115.8 303,127.0 411,128.2 519,128.2" />
+        <circle cx="88" cy="102.6" r="3.5" fill="#059669" />
+        <circle cx="195" cy="115.8" r="3.5" fill="#059669" />
+        <circle cx="303" cy="127.0" r="3.5" fill="#059669" />
+        <circle cx="411" cy="128.2" r="3.5" fill="#059669" />
+        <circle cx="519" cy="128.2" r="3.8" fill="#059669" stroke="#ffffff" stroke-width="1.2" />
+        <text x="95" y="99" fill="#065f46" font-size="7.3" font-weight="700">40.1</text>
+        <text x="200" y="125" fill="#065f46" font-size="7.3" font-weight="700">36.2</text>
+        <text x="303" y="122" text-anchor="middle" fill="#065f46" font-size="7.3" font-weight="700">32.8</text>
+        <text x="524" y="121" text-anchor="end" fill="#065f46" font-size="7.5" font-weight="800">32.5 (+9.0%)</text>
+
+        <rect x="550" y="38" width="194" height="115" rx="7" fill="#ffffff" stroke="#cbd5e1" />
+        <text x="562" y="53" fill="#0f172a" font-size="8.1" font-weight="750">Legend &amp; Recovery</text>
+        <line x1="562" y1="67" x2="584" y2="67" stroke="#1d4ed8" stroke-width="2.4" />
+        <text x="590" y="70" fill="#1e3a8a" font-size="7.5" font-weight="700">WikiText-2 (Strict OOD)</text>
+        <line x1="562" y1="81" x2="584" y2="81" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="4 3" />
+        <text x="590" y="84" fill="#475569" font-size="7.2">Baseline: 37.02 PPL</text>
+
+        <line x1="562" y1="101" x2="584" y2="101" stroke="#059669" stroke-width="2.4" />
+        <text x="590" y="104" fill="#065f46" font-size="7.5" font-weight="700">FineWeb-Edu (Disjoint)</text>
+        <line x1="562" y1="115" x2="584" y2="115" stroke="#059669" stroke-width="1.2" stroke-dasharray="4 3" />
+        <text x="590" y="118" fill="#475569" font-size="7.2">Baseline: 29.80 PPL</text>
+
+        <rect x="560" y="127" width="174" height="19" rx="4" fill="#ecfdf5" stroke="#a7f3d0" />
+        <text x="647" y="139" text-anchor="middle" fill="#065f46" font-size="7.3" font-weight="700">74% In-Dom · 80% OOD Recovered</text>
+      </svg>
+      <div class="figure-caption">Figure 4 — Round C online KL trajectory across 1.075M unique FineWeb-Edu tokens (19.2 min on 1&times; NVIDIA L4). Strict OOD WikiText-2 PPL drops from +51.8% to +10.2%, stabilizing after ~538K tokens under this cosine schedule.</div>
+    </div>
+
+    <div class="callout callout-green">
+      <div class="callout-title">Interpretation &amp; Methodological Caution</div>
+      <p>
+        Online distillation over diverse <code>FineWeb-Edu</code> prose recovered <strong>80.4%</strong> of Stage 1 OOD degradation on untouched WikiText-2 (+51.81% &rarr; +10.16%) and <strong>74.0%</strong> on disjoint FineWeb-Edu (+34.63% &rarr; +8.99%) in 19.2 minutes with the entire 24-layer backbone frozen. Because this run used cosine LR decay and reversed the train/OOD split relative to Round B, the plateau near +9&ndash;10% reflects the joint effect of frozen backbone weights, 1-bit operator capacity, and the cosine schedule rather than a proven hard capacity floor.
+      </p>
+    </div>
+
+    <h3>7.4 Side-by-Side Coherent Generation (Official LFM3 ChatML, 96-Token Budget)</h3>
+    <p class="lead">Formatting prompts with official LFM3 ChatML (<code>&lt;|im_start|&gt;&hellip;&lt;think&gt;&lt;/think&gt;</code>) and evaluating models identically with <code>use_cache=False</code> and <code>repetition_penalty=1.1</code> (avoiding a cache-mode repetition artifact observed even on the unmodified baseline) produced coherent outputs:</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">EN · "Explain why KV-cache memory grows with context length"</div>
+        <p style="margin-bottom:4px;"><strong>Original LFM3-1.7B:</strong> <em>"KV-cache stores the keys and values from each token's attention computation for every position in the sequence. As the input context length increases, more tokens are processed per forward pass, so the number of stored key-value pairs grows linearly with that length. This leads to higher memory usage during inference or generation."</em></p>
+        <p style="border-top:1px solid #e2e8f0; padding-top:4px;"><strong>BTc-BitNet (Round C · 5 Sliding swapped):</strong> <em>"The KV (Key-Value) cache stores the key and value pairs of previous tokens to speed up inference by avoiding recomputation during generation. As the sequence length increases, more past tokens are stored in the cache, leading to increased memory usage. This is because each new token depends on all previous ones... [96-tok cap]"</em></p>
+      </div>
+      <div class="card">
+        <div class="card-title">PT · "Explique em duas frases o que é quantização de LLMs"</div>
+        <p style="margin-bottom:4px;"><strong>Original LFM3-1.7B:</strong> <em>"Quantização de modelos de linguagem é o processo de reduzir a precisão dos pesos do modelo para usar menos memória e processar mais rápido, mantendo a maioria das capacidades de compreensão e geração de texto."</em></p>
+        <p style="border-top:1px solid #e2e8f0; padding-top:4px;"><strong>D3-Multi (Sec. 8 · Multilingual 3/6 Global Swap):</strong> <em>"Quantização é a técnica de reduzir a resolução dos dados numéricos (como números de ponto flutuante) para valores inteiros menores, tornando os arquivos mais leves e rápidos de processar por computadores. Por exemplo, um modelo que usa números de 32 bits pode ser convertido para usar apenas 16 bits ou menos, diminuindo seu tamanho sem perder muito desempenho."</em></p>
+      </div>
+    </div>
+
+    <p style="font-size:7.9pt; color:#334155;">
+      <strong>Cross-lingual recovery note:</strong> Whereas English-only Round C exhibited minor Spanish lexical drift (<em>lenguaje</em>) on Portuguese prompts, adding Portuguese text to distillation in <strong>D3-Multi</strong> (Section 8) completely eliminated lexical drift and delivered natural, accurate Brazilian Portuguese generation.
+    </p>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 9 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 10: DECISIVE GLOBAL FULL-ATTENTION SURGERY (D1, D1-LowLR, D3-EN, D3-Multi) ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">8</span><h2>Global Full-Attention Surgery on LFM3-1.7B: -49.4% KV, PT Recovery &amp; 50-Trial NIAH</h2></div>
+    <p>
+      To test genuine long-context KV cache reduction without breaking distant retrieval, we kept all five <code>Sliding Attention</code> layers intact and replaced <strong>Global Full-Attention layers</strong> (<code>{2, 6, 10, 14, 18, 22}</code>) with frozen-multiscale <code>Lfm3BTc15Operator</code> blocks: <strong>D1</strong> swaps 1/6 global (layer <code>14</code>) and <strong>D3</strong> swaps <strong>3/6 globals</strong> (<code>6, 14, 18</code>), retaining evenly spaced anchors at layers <code>2, 10, 22</code>. In v0.6, we added two decisive follow-ups: (i) <strong>D3-Multi</strong>, distilling for 768K tokens on a balanced multilingual corpus (43.5% EN FineWeb-Edu + 46.7% disjoint PT Wikipedia + 9.8% Python/C code) paired with an expanded <strong>50-trial Needle-in-a-Haystack</strong> suite (30 trials at 4K + 20 trials at 16K across early/mid/late depth buckets, Wilson 95% CIs); and (ii) <strong>D1-LowLR</strong> (<code>lr=1.5e-4</code>, 3.3&times; lower than D1-EN) to test whether D1's higher PPL was caused by LR oscillation.
+    </p>
+
+    <div class="figure-box">
+      <svg viewBox="0 0 760 154" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Measured 16K GPU KV cache and 50-trial NIAH accuracy with Wilson 95% CI">
+        <!-- Left Panel: Measured 16K GPU KV Cache -->
+        <rect x="4" y="4" width="368" height="146" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+        <text x="188" y="20" text-anchor="middle" fill="#0f172a" font-size="9.2" font-weight="750">A. Measured GPU KV Cache @ 16,384 Tokens (MiB)</text>
+
+        <text x="100" y="50" text-anchor="end" fill="#334155" font-size="8" font-weight="700">Baseline (6/6)</text>
+        <rect x="106" y="38" width="200" height="18" rx="4" fill="#64748b" />
+        <text x="311" y="50" fill="#1e293b" font-size="8" font-weight="750">194.5 MiB</text>
+        <text x="112" y="50" fill="#ffffff" font-size="7.1">11 KV layers populated</text>
+
+        <text x="100" y="82" text-anchor="end" fill="#1e3a8a" font-size="8" font-weight="700">D1 (5/6 global)</text>
+        <rect x="106" y="70" width="167" height="18" rx="4" fill="#3b82f6" />
+        <text x="278" y="82" fill="#1e3a8a" font-size="8" font-weight="750">162.5 (-16.5%)</text>
+        <text x="112" y="82" fill="#ffffff" font-size="7.1">10 KV + 12 KiB BTc</text>
+
+        <text x="100" y="114" text-anchor="end" fill="#065f46" font-size="8" font-weight="750">D3 (3/6 global)</text>
+        <rect x="106" y="102" width="101" height="18" rx="4" fill="#10b981" />
+        <text x="212" y="114" fill="#065f46" font-size="8.2" font-weight="800">98.5 MiB (-49.4%)</text>
+        <text x="112" y="114" fill="#ffffff" font-size="7.1">8 KV + 36 KiB</text>
+
+        <text x="188" y="139" text-anchor="middle" fill="#64748b" font-size="7.1">Projected storage @ 128K: 1,538.5 &rarr; 770.5 MiB (-49.9%) | @ 256K: 3.07 &rarr; 1.54 GiB</text>
+
+        <!-- Right Panel: 50-Trial NIAH with Wilson 95% CI -->
+        <rect x="382" y="4" width="374" height="146" rx="8" fill="#f8fafc" stroke="#e2e8f0" />
+        <text x="569" y="20" text-anchor="middle" fill="#0f172a" font-size="9.2" font-weight="750">B. D3-Multi 50-Trial NIAH Accuracy &amp; Wilson 95% CI</text>
+
+        <!-- Scale x: 0% -> 452, 100% -> 662 (2.10 px per %) -->
+        <line x1="452" y1="34" x2="452" y2="122" stroke="#94a3b8" stroke-width="1" />
+        <line x1="557" y1="34" x2="557" y2="122" stroke="#e2e8f0" stroke-dasharray="3 3" />
+        <line x1="662" y1="34" x2="662" y2="122" stroke="#cbd5e1" stroke-dasharray="3 3" />
+
+        <!-- 4K: 29/30 = 96.7%, CI 83.3..99.4 -> w=203, ci=[627, 661] -->
+        <text x="446" y="52" text-anchor="end" fill="#1e3a8a" font-size="7.8" font-weight="700">4K (n=30)</text>
+        <rect x="452" y="40" width="203" height="16" rx="3" fill="#3b82f6" opacity="0.85" />
+        <line x1="627" y1="48" x2="661" y2="48" stroke="#0f172a" stroke-width="2" />
+        <line x1="627" y1="43" x2="627" y2="53" stroke="#0f172a" stroke-width="1.8" />
+        <line x1="661" y1="43" x2="661" y2="53" stroke="#0f172a" stroke-width="1.8" />
+        <text x="668" y="51" fill="#1e3a8a" font-size="7.6" font-weight="750">29/30 (96.7%)</text>
+        <text x="457" y="51" fill="#ffffff" font-size="6.8">Early 9/10 · Mid 10/10 · Late 10/10</text>
+
+        <!-- 16K: 20/20 = 100%, CI 83.9..100 -> w=210, ci=[628, 662] -->
+        <text x="446" y="82" text-anchor="end" fill="#065f46" font-size="7.8" font-weight="700">16K (n=20)</text>
+        <rect x="452" y="70" width="210" height="16" rx="3" fill="#10b981" />
+        <line x1="628" y1="78" x2="662" y2="78" stroke="#0f172a" stroke-width="2" />
+        <line x1="628" y1="73" x2="628" y2="83" stroke="#0f172a" stroke-width="1.8" />
+        <line x1="662" y1="73" x2="662" y2="83" stroke="#0f172a" stroke-width="1.8" />
+        <text x="668" y="81" fill="#065f46" font-size="7.6" font-weight="800">20/20 (100%)</text>
+        <text x="457" y="81" fill="#ffffff" font-size="6.8">Early 7/7 · Mid 6/6 · Late 7/7</text>
+
+        <!-- Combined: 49/50 = 98.0%, CI 89.5..99.6 -> w=206, ci=[640, 661] -->
+        <text x="446" y="112" text-anchor="end" fill="#0f172a" font-size="7.8" font-weight="750">All (n=50)</text>
+        <rect x="452" y="100" width="206" height="16" rx="3" fill="#047857" />
+        <line x1="640" y1="108" x2="661" y2="108" stroke="#fbbf24" stroke-width="2.2" />
+        <line x1="640" y1="103" x2="640" y2="113" stroke="#fbbf24" stroke-width="1.8" />
+        <line x1="661" y1="103" x2="661" y2="113" stroke="#fbbf24" stroke-width="1.8" />
+        <text x="668" y="111" fill="#0f172a" font-size="7.6" font-weight="800">49/50 (98.0%)</text>
+        <text x="457" y="111" fill="#ffffff" font-size="6.8">Wilson 95% CI: [89.5%, 99.6%]</text>
+
+        <text x="569" y="139" text-anchor="middle" fill="#64748b" font-size="7.1">Sole miss: 4K Trial 5 (17.4% depth) emitted "7674\n..." for "767474" at 6-tok cap</text>
+      </svg>
+      <div class="figure-caption">Figure 5 — Global Full-Attention surgery on LFM3-1.7B: (A) measured 16K GPU KV drops 49.4% in D3; (B) D3-Multi 50-trial NIAH accuracy and Wilson 95% confidence intervals across 4K and 16K contexts.</div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>LFM3-1.7B Global Swap</th><th>Distill Corpus / LR</th><th>KV @ 16K (BTc State)</th><th>NIAH 4K (95% CI)</th><th>NIAH 16K (95% CI)</th><th>FineWeb EN</th><th>WikiText-2 OOD</th><th>Wikipedia PT OOD</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Baseline</strong> (6/6 global)</td><td>Intact BF16</td><td>194.49 MiB (0 KiB)</td><td>3/3 (pilot)</td><td>3/3 (pilot)</td><td><strong>29.80</strong></td><td><strong>37.02</strong></td><td>20.66</td></tr>
+        <tr><td><strong>D1-EN</strong> (1/6 · L14)</td><td style="white-space:nowrap;">614K EN · 5e&#8209;4</td><td>162.49 MiB (-16.5%)</td><td>3/3 (pilot)</td><td>3/3 (pilot)</td><td>34.92 (+17.2%)</td><td>45.63 (+23.3%)</td><td>40.61 (+96.6%)</td></tr>
+        <tr><td><strong>D1-LowLR</strong> (1/6 · L14)</td><td style="white-space:nowrap;">614K Multi · 1.5e&#8209;4</td><td>162.49 MiB (-16.5%)</td><td>—</td><td>—</td><td>34.75 (+16.6%)</td><td>45.47 (+22.8%)</td><td>22.37 (+8.3%)</td></tr>
+        <tr class="hl"><td><strong>D3-EN</strong> (3/6 · L6,14,18)</td><td style="white-space:nowrap;">614K EN · 5e&#8209;4</td><td>98.49 MiB (-49.4%)</td><td>3/3 (pilot)</td><td>3/3 (pilot)</td><td><strong>32.70 (+9.7%)</strong></td><td><strong>40.64 (+9.8%)</strong></td><td>33.74 (+63.3%)</td></tr>
+        <tr class="hl"><td><strong>D3-Multi</strong> (3/6 · L6,14,18)</td><td style="white-space:nowrap;">768K Multi · 5e&#8209;4</td><td><strong>98.49 MiB (-49.4%)</strong></td><td><strong>29/30</strong> [83.3&ndash;99.4%]</td><td><strong>20/20</strong> [83.9&ndash;100%]</td><td>33.68 (+13.0%)</td><td>41.44 (+12.0%)</td><td><strong>20.12 (&minus;2.6%!)</strong></td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div class="card card-green">
+        <div class="card-title">Key Findings from D3-Multi &amp; 50-Trial NIAH</div>
+        <ul>
+          <li><strong>Cross-lingual degradation fully resolved:</strong> Replacing EN-only distillation with balanced EN/PT/Code dropped Portuguese OOD PPL from <strong>33.74 (+63.3%)</strong> to <strong>20.12 (&minus;2.6% below baseline 20.66)</strong>, proving the v0.5 PT gap was corpus bias, not BTc capacity.</li>
+          <li><strong>Robust 50-trial retrieval at -49.4% KV:</strong> With 3/6 global layers replaced (only 36 KiB BTc state vs. 96.0 MiB KV eliminated), D3-Multi hit <strong>49/50 (98.0%, 95% CI 89.5&ndash;99.6%)</strong> across random depths and passcodes, including <strong>20/20 at 16K</strong>.</li>
+        </ul>
+      </div>
+      <div class="card card-amber">
+        <div class="card-title">D1-LowLR Diagnostic &amp; Prefill Caveat</div>
+        <ul>
+          <li><strong>Why D3 still beat D1-LowLR:</strong> Lowering Stage 2 LR 3.3&times; (<code>1.5e-4</code>) stabilized D1's Portuguese PPL (+96.6% &rarr; +8.3%) yet left D1-LowLR above D3 on all three splits (34.75/45.47/22.37 vs. 33.68/41.44/20.12). This rules out pure LR instability and points to distributed capacity across 3 cooperating trainable layers (<code>6,14,18</code>) vs. 1 constrained layer (<code>14</code>).</li>
+          <li><strong>PyTorch prefill overhead:</strong> 16K prefill ran at 3.07 s vs. 2.27 s (+35.3%) because the prototype uses a sequential TorchScript loop rather than a fused CUDA/C99 scan kernel.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 10 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 11: RELATED WORK AND NOVELTY ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">9</span><h2>Related Work and Novelty</h2></div>
+    <p>
+      BTc-BitNet sits at the intersection of four active research threads: 1.58-bit ternary LLMs, multiplier-free state-space recurrence, hybrid Transformer&ndash;SSM architectures, and attention-to-SSM surgical distillation. We position our contribution explicitly against the closest published and contemporaneous work through December 2026:
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Work / System</th><th>Year</th><th class="tc">Ternary W</th><th class="tc">Recurrent SSM</th><th class="tc">Hybrid Attn</th><th class="tc">0-Mul Rec.</th><th class="tc">BTc 1.0/1.5</th><th>Core Distinction vs. BTc-BitNet</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>BitNet b1.58 (Ma et al.)</td><td>2024</td><td class="tc">&check;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td>Full <em>O</em>(<em>T</em>) attention KV cache across all layers</td></tr>
+        <tr><td>MatMul-free LM (Zhu et al.)</td><td>2024</td><td class="tc">&check;</td><td class="tc">&check;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td>MLGRU recurrence uses element-wise float gates</td></tr>
+        <tr><td>Mamba in the Llama (Wang et al.)</td><td>2024</td><td class="tc">&mdash;</td><td class="tc">&check;</td><td class="tc">&check;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td>FP16 Mamba distillation; floating-point SSM</td></tr>
+        <tr><td>Slender-Mamba (Yu et al., COLING)</td><td>2025</td><td class="tc">&check;</td><td class="tc">&check;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td>Quantizes Mamba-2 (170M, 150B tok); not shift-only</td></tr>
+        <tr><td>Ternary Mamba (Ganesaraja et al.)</td><td>2026</td><td class="tc">&check;</td><td class="tc">&check;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td>W1.58A16 Mamba-2 (1.3B) QAT+distill; float SSM</td></tr>
+        <tr><td>Recurrent BitNet (open repo)</td><td>2026</td><td class="tc">&check;</td><td class="tc">&check;</td><td class="tc">&check;</td><td class="tc">&mdash;</td><td class="tc">&mdash;</td><td>BitNet + Gated DeltaNet linear attention</td></tr>
+        <tr><td><strong>Firefly</strong> (Lee et al., arXiv:2612.36394)</td><td>Dec 2026</td><td class="tc">&mdash;</td><td class="tc">&check;</td><td class="tc">&mdash;</td><td class="tc"><strong>&check;</strong></td><td class="tc">&mdash;</td><td>Spiking SSM on neuromorphic SoC; signal tasks, no LLM</td></tr>
+        <tr class="hl"><td><strong>BTc-BitNet (This Work)</strong></td><td>Dec 2026</td><td class="tc"><strong>&check;</strong></td><td class="tc"><strong>&check;</strong></td><td class="tc"><strong>&check;</strong></td><td class="tc"><strong>&check;</strong></td><td class="tc"><strong>&check;</strong></td><td>Roman Black BTc + frozen ROM shifts + 1.7B global swap</td></tr>
+      </tbody>
+    </table>
+
+    <p style="font-size:8.1pt;">
+      <strong>Closest mathematical neighbor &mdash; Firefly (Lee et al., Dec 2026):</strong> Contemporaneously with this manuscript, <em>Firefly</em> (arXiv:2612.36394) demonstrated a bit-exact, fully multiplier-free spiking SSM using binary spike streams and power-of-two decays deployed on a neuromorphic SoC for signal processing. While sharing the principle of dyadic shift-only recurrence on 1-bit streams, Firefly targets spiking signal tasks without ternary LLM projections or interleaved attention, whereas BTc-BitNet brings Roman Black's BTc 1.0/1.5 algorithm (including polarity-reversal half-step damping and channel-grouped ROM shifts) into hybrid ternary language models and 1.7B global-attention distillation. Similarly, <em>Slender-Mamba</em> (COLING 2025) and <em>Ternary Mamba</em> (2026) establish prior art for combining ternary weights with Mamba-2 SSMs, while <em>The Mamba in the Llama</em> (2024) and <em>MOHAWK</em> (2024) pioneer attention-to-SSM distillation and Steinmetz (2025) conceptually motivated sparse BitNet hybrids—none employ Roman Black's BTc operator.
+    </p>
+
+    <div class="quote-box">
+      <strong>Novelty Statement:</strong> To the best of our knowledge, this is the first investigation of Roman Black's Binary Time Constant (BTc 1.0 / BTc 1.5) algorithm as a multiscale recurrent state-space operator in ternary language models, combining polarity-dependent half-step damping, frozen compile-time dyadic shift banks, unbiased Q12 channel-grouped immediate-shift execution, ternary projections, and interleaved global attention.
+    </div>
+
+    <h3>Boundary of Known vs. Novel Contributions</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Established Prior Art (Built Upon Here)</div>
+        <ul>
+          <li>Ternary 1.58-bit LLM weights via STE (BitNet b1.58).</li>
+          <li>Ternary-quantized Mamba SSMs (Slender-Mamba, Ternary Mamba).</li>
+          <li>Multiplier-free power-of-two spiking SSMs (Firefly, Dec 2026).</li>
+          <li>Hybrid SSM + sparse attention (Jamba, LFM3) &amp; layer-swap distillation (MOHAWK, Mamba in the Llama).</li>
+        </ul>
+      </div>
+      <div class="card card-green">
+        <div class="card-title">Distinctive Contributions of BTc-BitNet</div>
+        <ul>
+          <li>Adapting Roman Black's 25-year-old 1-bit BTc 1.0/1.5 audio encoder into a native recurrent LLM mixer.</li>
+          <li>Fair 2&times;2 factorial evidence that frozen ROM dyadic shifts (+0.02 PPL) and 1-bit spikes (+0.15 PPL) track continuous EMA in BitNet.</li>
+          <li>Unbiased Q12 rounding + channel-grouped <code>vpsrad</code> C99 kernel (0.393 &mu;s, 16 KiB/layer, 0 <code>vpsravd</code>).</li>
+          <li>Global-attention surgery on <code>LFM3-1.7B</code> (&minus;49.4% 16K KV, &minus;2.6% PT OOD PPL, 49/50 NIAH).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 11 of 12</span></footer>
+</section>
+
+<!-- ==================== PAGE 12: LIMITATIONS, CONCLUSION & REFERENCES ==================== -->
+<section class="page page-tight">
+  <div class="page-body">
+    <div class="section-title"><span class="section-num">10</span><h2>Limitations &amp; Roadmap</h2></div>
+    <div class="grid-2">
+      <div class="card card-green">
+        <div class="card-title">Validated Through Draft v0.6</div>
+        <ul>
+          <li><span class="badge badge-green">Done</span> <strong>3-Seed WikiText-2 &amp; Fair 2&times;2 Factorial (Exp. 7&ndash;8b):</strong> Isolated frozen ROM multiscale shifts, dyadic decay (+0.02 PPL), and 1-bit BTc 1.0 (45.63&plusmn;0.03 vs. pure BitNet 45.69&plusmn;0.06).</li>
+          <li><span class="badge badge-green">Done</span> <strong>Q12 Bias Audit &amp; Grouped AVX2 (Exp. 6 &amp; 9):</strong> 22&times; lower DC bias, 0.393 &mu;s/step grouped <code>vpsrad</code> (16 KiB state, 0 mul, 0 float, 0 <code>vpsravd</code>), bit-exact C99 VAD.</li>
+          <li><span class="badge badge-green">Done</span> <strong>1.7B Global Surgery + Multilingual + 50 NIAH (Sec. 8):</strong> &minus;49.4% measured 16K GPU KV, PT OOD 20.12 (&minus;2.6%), 49/50 NIAH (98.0%, 95% CI 89.5&ndash;99.6%), D1-LowLR control.</li>
+        </ul>
+      </div>
+      <div class="card card-amber">
+        <div class="card-title">Remaining Scope Boundaries &amp; Next Work</div>
+        <ul>
+          <li><strong>End-to-end CPU/GPU runtime integration:</strong> Exp. 6 &amp; 9 benchmark the isolated sequence mixer; integrating fused BTc-SSM + ternary GEMM into <code>llama.cpp</code> / <code>BitNet.cpp</code> (and a parallel CUDA scan to remove the +35% PyTorch prefill overhead) is needed for whole-model tokens/s.</li>
+          <li><strong>Aggressive D4/D5/D6 swaps &amp; Stage 3:</strong> Probing 4/6 (&minus;66.6% KV), 5/6 (&minus;83.2% KV), and 6/6 global swaps with unfrozen Stage 3 fine-tuning (10M&ndash;100M tokens) and 64K&ndash;128K NIAH.</li>
+          <li><strong>Public artifact release:</strong> All scripts, JSON logs, and C99 sources are prepared for public GitHub release alongside arXiv submission.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title"><span class="section-num">11</span><h2>Conclusion</h2></div>
+    <p>
+      Across twelve controlled experiments, we demonstrated how a 25-year-old 1-bit embedded audio encoding algorithm (Roman Black's BTc 1.0/1.5) can be repurposed into a multiplier-free recurrent state-space operator for ternary language models. Our negative results sharply bound the method: post-hoc 1-bit BTc fails on uncorrelated pretrained weights and KV caches, and trit-flip damping harms QAT. Trained natively inside BitNet b1.58, however, a fair 3-seed 2&times;2 factorial ablation on official WikiText-2 shows that frozen compile-time multiscale shifts drive the bulk of recurrent quality, dyadic shift decay adds only +0.02 PPL over FP32 EMA, and branch-free 1-bit <strong>BTc 1.0</strong> reaches <strong>45.63&plusmn;0.03 PPL</strong>—matching pure BitNet b1.58 (45.69&plusmn;0.06) at &minus;75% KV cache. On hardware, 1-op Q12 rounding cuts 16K-step shift bias 22&times; (0.99999943 cosine), and channel-grouped immediate-shift AVX2 (<code>vpsrad $2..$6</code>) runs a 7B-class layer in <strong>0.393 &mu;s</strong> with <strong>16 KiB</strong> state, 0 multiplications, and 0 variable vector shifts. Finally, surgically replacing 3 of 6 Global Full-Attention layers in <code>LFM3-1.7B</code> (<strong>D3-Multi</strong>) cuts real measured 16K GPU KV cache by <strong>49.4%</strong> (194.5 &rarr; 98.5 MiB + 36 KiB state), recovers Portuguese OOD perplexity to <strong>20.12 (&minus;2.6% vs. baseline)</strong>, and achieves <strong>49/50 (98.0%, 95% CI 89.5&ndash;99.6%)</strong> exact Needle-in-a-Haystack retrieval across 4K and 16K contexts—confirming that integer shift-only recurrence can carry half of a billion-parameter model's global attention load.
+    </p>
+
+    <div class="section-title"><span class="section-num">12</span><h2>References</h2></div>
+    <ol class="refs">
+      <li><strong>Black, R. (2001, updated 2009).</strong> <em>BTc Sound Compression Algorithm: 1-bit Sound Encoding Algorithms (BTc 1.0 &amp; BTc 1.5).</em> <code>https://www.romanblack.com/btc_alg.htm</code>.</li>
+      <li><strong>Ma, S., Wang, H., Ma, L., Wang, L., Wang, W., et al. (2024).</strong> <em>The Era of 1-bit LLMs: All Large Language Models are in 1.58 Bits.</em> arXiv:2402.17764.</li>
+      <li><strong>Gu, A., &amp; Dao, T. (2023 / 2024).</strong> <em>Mamba: Linear-Time Sequence Modeling with Selective State Spaces</em> (arXiv:2312.00752) &amp; <em>Transformers are SSMs</em> (arXiv:2405.21060).</li>
+      <li><strong>Lieber, O., Lenz, B., Bata, H., Cohen, G., Osin, J., et al. (2024).</strong> <em>Jamba: A Hybrid Transformer-Mamba Language Model.</em> arXiv:2403.19887.</li>
+      <li><strong>Zhu, R.-J., Zhang, Y., Abreu, S., Sifferman, E., Sheaves, T., et al. (2024).</strong> <em>Scalable MatMul-free Language Modeling.</em> arXiv:2406.02528.</li>
+      <li><strong>Wang, J., Paliotta, D., May, A., Rush, A. M., &amp; Dao, T. (2024).</strong> <em>The Mamba in the Llama: Distilling and Accelerating Hybrid Models.</em> arXiv:2408.15237.</li>
+      <li><strong>Bick, A., Li, K. Y., Xing, E. P., Kolter, J. Z., &amp; Gu, A. (2024).</strong> <em>Transformers to SSMs: Distilling Quadratic Knowledge to Subquadratic Models (MOHAWK).</em> NeurIPS 2024 / arXiv:2408.10189.</li>
+      <li><strong>Yu, Z., Kojima, T., Matsuo, Y., &amp; Iwasawa, Y. (2025).</strong> <em>Slender-Mamba: Fully Quantized Mamba in 1.58 Bits From Head to Toe.</em> Proc. COLING 2025, pp. 4715&ndash;4724.</li>
+      <li><strong>Steinmetz, C. (2025).</strong> <em>All LLMs Will Be Sparse BitNet Hybrids.</em> Hugging Face Community Blog, May 14, 2025.</li>
+      <li><strong>Ganesaraja, R., Panse, S. D., &amp; N, S. (2026).</strong> <em>Ternary Mamba: Grouped Quantization-Aware Training of W1.58A16 State Space Models.</em> arXiv:2606.18114.</li>
+      <li><strong>Lee, S. Y., Park, H., Lee, R., &amp; Yang, Y. S. (2026).</strong> <em>Firefly: Multiplier-Free Spiking State-Space Models for Bit-Exact Parallel On-Device Deployment.</em> arXiv:2612.36394.</li>
+      <li><strong>angrysky56 (2026).</strong> <em>Recurrent BitNet: Hybrid BitNet b1.58 with Gated DeltaNet.</em> GitHub, <code>github.com/angrysky56/recurrent_bitnet</code>.</li>
+      <li><strong>Olsson, C., Elhage, N., Nanda, N., Joseph, N., et al. (2022).</strong> <em>In-context Learning and Induction Heads.</em> Transformer Circuits Thread, Anthropic.</li>
+      <li><strong>Arora, S., Eyuboglu, S., Timalsina, A., et al. (2024).</strong> <em>Zoology: Measuring and Improving Recall in Efficient Language Models (MQAR).</em> ICLR 2024 / arXiv:2312.04927.</li>
+      <li><strong>Liquid AI (2026) &amp; Penedo, G. et al. (2024).</strong> <em>LFM3-1.7B</em> (<code>LiquidAI/LFM3-1.7B</code>) &amp; <em>FineWeb-Edu</em> (arXiv:2406.17557). <strong>Amdahl, G. M. (1967).</strong> AFIPS, pp. 483&ndash;485.</li>
+    </ol>
+
+    <div class="callout" style="margin-top:2px;">
+      <div class="callout-title">Reproducibility Artifacts (Archived for Public GitHub Release)</div>
+      <p>
+        Scripts, JSON logs, C99 sources, and splits: <code>~/labs/btc-llm-bench/</code> (<code>exp1</code>&ndash;<code>exp8b_factorial_frozen_cpu.py</code>, <code>exp6_c99_llm_microbench.c</code>, <code>exp9_shift_bias_and_grouped_c99.c</code>, <code>pilot_lfm3_fullattn_l4.py</code>, <code>pilot_lfm3_d3_multi_100niah_l4.py</code>, <code>out/l4_v06_*.json</code>) and <code>~/labs/btc-ssm-vad/</code>.
+      </p>
+    </div>
+  </div>
+  <footer class="page-footer"><span>BTc-BitNet — Preprint Draft v0.6 (Ivan Souza, Dec 2026)</span><span>Page 12 of 12</span></footer>
+</section>
+
+</body>
+</html>

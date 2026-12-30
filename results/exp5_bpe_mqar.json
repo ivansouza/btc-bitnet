@@ -1,0 +1,73 @@
+{
+  "mqar": {
+    "FP32 Transformer (8x Attn)": {
+      "mqar_acc_pct": 0.85,
+      "val_loss": 4.854,
+      "time_s": 86.8
+    },
+    "BitNet b1.58 puro (8x Attn)": {
+      "mqar_acc_pct": 4.39,
+      "val_loss": 4.5393,
+      "time_s": 118.9
+    },
+    "BitNet + BTc1.5 3:1 (-75% KV)": {
+      "mqar_acc_pct": 0.94,
+      "val_loss": 4.8509,
+      "time_s": 164.7
+    },
+    "BitNet + BTc1.5 100% (-100% KV)": {
+      "mqar_acc_pct": 0.91,
+      "val_loss": 4.8543,
+      "time_s": 179.8
+    }
+  },
+  "bpe_lm": {
+    "FP32 Transformer (8x Attn)": {
+      "bpe_val_loss": 3.0999,
+      "bpe_val_ppl": 22.2,
+      "time_s": 49.9
+    },
+    "BitNet b1.58 puro (8x Attn)": {
+      "bpe_val_loss": 3.4722,
+      "bpe_val_ppl": 32.21,
+      "time_s": 64.0
+    },
+    "BitNet + BTc1.5 3:1 (-75% KV)": {
+      "bpe_val_loss": 3.5402,
+      "bpe_val_ppl": 34.47,
+      "time_s": 103.5
+    },
+    "BitNet + BTc1.5 100% (-100% KV)": {
+      "bpe_val_loss": 3.5608,
+      "bpe_val_ppl": 35.19,
+      "time_s": 114.5
+    }
+  },
+  "mqar_calibrated_4L": {
+    "FP32 Transformer (4x Attn)": {
+      "mqar_acc_pct": 20.47,
+      "val_loss": 2.062,
+      "time_s": 12.5
+    },
+    "BitNet b1.58 puro (4x Attn)": {
+      "mqar_acc_pct": 77.97,
+      "val_loss": 0.6151,
+      "time_s": 16.8
+    },
+    "BitNet + BTc1.5 3:1 (-75% KV)": {
+      "mqar_acc_pct": 52.34,
+      "val_loss": 1.5423,
+      "time_s": 25.7
+    },
+    "BitNet + BTc1.5 1:1 (-50% KV)": {
+      "mqar_acc_pct": 87.14,
+      "val_loss": 0.4134,
+      "time_s": 20.4
+    },
+    "BitNet + BTc1.5 100% (-100% KV)": {
+      "mqar_acc_pct": 7.19,
+      "val_loss": 3.3298,
+      "time_s": 39.9
+    }
+  }
+}

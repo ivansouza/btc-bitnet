@@ -1,0 +1,32 @@
+{
+  "FP32 Transformer": {
+    "val_loss": 2.8194,
+    "val_ppl": 16.77,
+    "late_trit_flip_pct": 0.0,
+    "time_s": 12.0
+  },
+  "BitNet b1.58 (STE padr\u00e3o)": {
+    "val_loss": 2.9082,
+    "val_ppl": 18.32,
+    "late_trit_flip_pct": 0.106,
+    "time_s": 21.2
+  },
+  "BitNet b1.58 + BTc 1.5 damper": {
+    "val_loss": 2.9307,
+    "val_ppl": 18.74,
+    "late_trit_flip_pct": 0.174,
+    "time_s": 96.1
+  },
+  "H\u00edbrido BitNet + BTc-SSM": {
+    "val_loss": 2.8651,
+    "val_ppl": 17.55,
+    "late_trit_flip_pct": 0.182,
+    "time_s": 40.8
+  },
+  "H\u00edbrido BitNet + BTc-SSM (STE puro)": {
+    "val_loss": 2.85,
+    "val_ppl": 17.29,
+    "late_trit_flip_pct": 0.109,
+    "time_s": 20.8
+  }
+}

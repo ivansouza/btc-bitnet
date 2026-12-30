@@ -1,0 +1,203 @@
+{
+  "dataset": "Salesforce/wikitext (wikitext-2-raw-v1)",
+  "tokenizer": "HuggingFaceTB/SmolLM2-135M BPE (top-2048 fit on train only)",
+  "hyperparams": {
+    "layers": 8,
+    "dim": 128,
+    "heads": 4,
+    "seq": 128,
+    "bs": 24,
+    "steps": 220,
+    "tokens_per_seed": 675840,
+    "seeds": [
+      42,
+      123,
+      777
+    ]
+  },
+  "corpus": {
+    "train_tokens": 2543188,
+    "val_tokens": 265680,
+    "unk_train_pct": 22.95,
+    "unk_val_pct": 23.55
+  },
+  "total_time_s": 623.4,
+  "results": {
+    "FP32 Transformer (8x Attn, RoPE)": {
+      "params": 1837184,
+      "kv_saved_pct": 0,
+      "val_loss_mean": 3.7448,
+      "val_loss_std": 0.0121,
+      "val_ppl_mean": 42.3,
+      "val_ppl_std": 0.51,
+      "k_hist_sum_3seeds": {},
+      "runs": [
+        {
+          "seed": 42,
+          "val_loss": 3.7461,
+          "val_ppl": 42.36,
+          "time_s": 29.9,
+          "k_hist": {}
+        },
+        {
+          "seed": 123,
+          "val_loss": 3.7561,
+          "val_ppl": 42.78,
+          "time_s": 34.0,
+          "k_hist": {}
+        },
+        {
+          "seed": 777,
+          "val_loss": 3.7321,
+          "val_ppl": 41.76,
+          "time_s": 35.8,
+          "k_hist": {}
+        }
+      ]
+    },
+    "BitNet b1.58 Pure (8x Attn, RoPE)": {
+      "params": 1837184,
+      "kv_saved_pct": 0,
+      "val_loss_mean": 3.8218,
+      "val_loss_std": 0.0012,
+      "val_ppl_mean": 45.69,
+      "val_ppl_std": 0.06,
+      "k_hist_sum_3seeds": {},
+      "runs": [
+        {
+          "seed": 42,
+          "val_loss": 3.8226,
+          "val_ppl": 45.72,
+          "time_s": 44.6,
+          "k_hist": {}
+        },
+        {
+          "seed": 123,
+          "val_loss": 3.8224,
+          "val_ppl": 45.72,
+          "time_s": 46.1,
+          "k_hist": {}
+        },
+        {
+          "seed": 777,
+          "val_loss": 3.8204,
+          "val_ppl": 45.62,
+          "time_s": 45.3,
+          "k_hist": {}
+        }
+      ]
+    },
+    "BTc-BitNet 1.5 · 1:1 (-50% KV)": {
+      "params": 1706624,
+      "kv_saved_pct": 50,
+      "val_loss_mean": 3.8243,
+      "val_loss_std": 0.0155,
+      "val_ppl_mean": 45.81,
+      "val_ppl_std": 0.71,
+      "k_hist_sum_3seeds": {
+        "2": 380,
+        "3": 315,
+        "4": 321,
+        "5": 510,
+        "6": 10
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "val_loss": 3.8334,
+          "val_ppl": 46.22,
+          "time_s": 56.8,
+          "k_hist": {
+            "2": 130,
+            "3": 101,
+            "4": 106,
+            "5": 171,
+            "6": 4
+          }
+        },
+        {
+          "seed": 123,
+          "val_loss": 3.8332,
+          "val_ppl": 46.21,
+          "time_s": 57.5,
+          "k_hist": {
+            "2": 124,
+            "3": 110,
+            "4": 106,
+            "5": 169,
+            "6": 3
+          }
+        },
+        {
+          "seed": 777,
+          "val_loss": 3.8064,
+          "val_ppl": 44.99,
+          "time_s": 60.1,
+          "k_hist": {
+            "2": 126,
+            "3": 104,
+            "4": 109,
+            "5": 170,
+            "6": 3
+          }
+        }
+      ]
+    },
+    "BTc-BitNet 1.5 · 3:1 (-75% KV)": {
+      "params": 1641344,
+      "kv_saved_pct": 75,
+      "val_loss_mean": 3.8287,
+      "val_loss_std": 0.0046,
+      "val_ppl_mean": 46.0,
+      "val_ppl_std": 0.21,
+      "k_hist_sum_3seeds": {
+        "2": 568,
+        "3": 474,
+        "4": 480,
+        "5": 771,
+        "6": 11
+      },
+      "runs": [
+        {
+          "seed": 42,
+          "val_loss": 3.8279,
+          "val_ppl": 45.97,
+          "time_s": 65.9,
+          "k_hist": {
+            "2": 192,
+            "3": 156,
+            "4": 161,
+            "5": 254,
+            "6": 5
+          }
+        },
+        {
+          "seed": 123,
+          "val_loss": 3.8245,
+          "val_ppl": 45.81,
+          "time_s": 58.4,
+          "k_hist": {
+            "2": 189,
+            "3": 157,
+            "4": 161,
+            "5": 258,
+            "6": 3
+          }
+        },
+        {
+          "seed": 777,
+          "val_loss": 3.8336,
+          "val_ppl": 46.23,
+          "time_s": 58.6,
+          "k_hist": {
+            "2": 187,
+            "3": 161,
+            "4": 158,
+            "5": 259,
+            "6": 3
+          }
+        }
+      ]
+    }
+  }
+}

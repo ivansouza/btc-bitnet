@@ -1,0 +1,166 @@
+{
+  "tag": "D1",
+  "model": "LiquidAI/LFM3-1.7B",
+  "target_global_layers": [
+    14
+  ],
+  "global_replaced": "1/6",
+  "frozen_k_multiscale": true,
+  "elapsed_sec": 537.6,
+  "config_run": {
+    "seq_len": 256,
+    "stage1_steps": 400,
+    "stage2_steps": 200,
+    "stage2_tokens_seen": 614400,
+    "n_val_chunks": 32
+  },
+  "baseline": {
+    "fineweb_val_ppl": 29.799,
+    "wikitext2_ood_ppl": 37.017,
+    "pt_wiki_ood_ppl": 20.661,
+    "long_context": {
+      "4096": {
+        "prefill_ms": 483.9,
+        "kv_mib": 50.49,
+        "kv_bytes": 52942848,
+        "kv_layers_populated": 11,
+        "btc_state_kib": 0.0,
+        "needle_hits": 3,
+        "needle_total": 3,
+        "needle_acc_pct": 100.0,
+        "trials": [
+          {
+            "depth": 0.15,
+            "expected": "847291",
+            "answer": "847291",
+            "hit": true
+          },
+          {
+            "depth": 0.5,
+            "expected": "395164",
+            "answer": "395164",
+            "hit": true
+          },
+          {
+            "depth": 0.85,
+            "expected": "620483",
+            "answer": "620483",
+            "hit": true
+          }
+        ]
+      },
+      "16384": {
+        "prefill_ms": 2271.1,
+        "kv_mib": 194.49,
+        "kv_bytes": 203937792,
+        "kv_layers_populated": 11,
+        "btc_state_kib": 0.0,
+        "needle_hits": 3,
+        "needle_total": 3,
+        "needle_acc_pct": 100.0,
+        "trials": [
+          {
+            "depth": 0.15,
+            "expected": "518394",
+            "answer": "518394",
+            "hit": true
+          },
+          {
+            "depth": 0.5,
+            "expected": "742906",
+            "answer": "742906",
+            "hit": true
+          },
+          {
+            "depth": 0.85,
+            "expected": "286157",
+            "answer": "286157",
+            "hit": true
+          }
+        ]
+      }
+    },
+    "gen_en": "KV-cache stores the keys and values from each token’s attention computation for every position in the sequence. As the input context length increases, more tokens are processed per forward pass, so the number of stored key-value pairs (and thus cache entries) grows linearly with that length. This leads to higher memory usage during inference or generation.",
+    "gen_pt": "Quantização de modelos de linguagem é o processo de reduzir a precisão dos pesos do modelo para usar menos memória e processar mais rápido, mantendo a maioria das capacidades de compreensão e geração de texto. Isso faz o modelo funcionar com recursos limitados, como dispositivos móveis ou computadores mais fracos."
+  },
+  "post_stage1_mse": {
+    "fineweb_val_ppl": 34.164,
+    "fineweb_delta_pct": 14.65,
+    "wikitext2_ood_ppl": 47.951,
+    "wikitext2_ood_delta_pct": 29.54,
+    "pt_wiki_ood_ppl": 39.362,
+    "pt_wiki_ood_delta_pct": 90.51
+  },
+  "post_stage2_kl": {
+    "fineweb_val_ppl": 34.919,
+    "fineweb_delta_pct": 17.18,
+    "wikitext2_ood_ppl": 45.629,
+    "wikitext2_ood_delta_pct": 23.26,
+    "pt_wiki_ood_ppl": 40.61,
+    "pt_wiki_ood_delta_pct": 96.55,
+    "long_context": {
+      "4096": {
+        "prefill_ms": 446.2,
+        "kv_mib": 42.49,
+        "kv_bytes": 44554240,
+        "kv_layers_populated": 10,
+        "btc_state_kib": 12.0,
+        "needle_hits": 3,
+        "needle_total": 3,
+        "needle_acc_pct": 100.0,
+        "trials": [
+          {
+            "depth": 0.15,
+            "expected": "847291",
+            "answer": "847291",
+            "hit": true
+          },
+          {
+            "depth": 0.5,
+            "expected": "395164",
+            "answer": "395164",
+            "hit": true
+          },
+          {
+            "depth": 0.85,
+            "expected": "620483",
+            "answer": "620483",
+            "hit": true
+          }
+        ]
+      },
+      "16384": {
+        "prefill_ms": 2328.1,
+        "kv_mib": 162.49,
+        "kv_bytes": 170383360,
+        "kv_layers_populated": 10,
+        "btc_state_kib": 12.0,
+        "needle_hits": 3,
+        "needle_total": 3,
+        "needle_acc_pct": 100.0,
+        "trials": [
+          {
+            "depth": 0.15,
+            "expected": "518394",
+            "answer": "518394",
+            "hit": true
+          },
+          {
+            "depth": 0.5,
+            "expected": "742906",
+            "answer": "742906",
+            "hit": true
+          },
+          {
+            "depth": 0.85,
+            "expected": "286157",
+            "answer": "286157",
+            "hit": true
+          }
+        ]
+      }
+    },
+    "gen_en": "KV cache stores previous frames' key and value fields for each incoming packet; when the number of packets (context) increases, more entries are cached, so total storage grows proportionally to the sequence length.\n\nThus, a longer input sequence leads to larger KV cache because each frame’s metadata is retained until evicted or overwritten.",
+    "gen_pt": "Quantização de modelos de linguagem reduz a resolução de bits dos dados de entrada e saída, tornando-os mais leves e eficientes para processamento por hardware. Isso permite que o modelo funcione com menos memória e consumo energético, especialmente en el caso de dispositivos móviles."
+  }
+}

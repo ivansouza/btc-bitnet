@@ -1,0 +1,132 @@
+{
+  "lfm3": {
+    "avg_lag1_corr": 0.0,
+    "methods": {
+      "Q4_0 (4.5 bpw)": {
+        "w_rmse": 0.0984,
+        "w_cos": 0.9952,
+        "y_rmse": 0.0998,
+        "y_cos": 0.995
+      },
+      "Q2_0 (2.5 bpw)": {
+        "w_rmse": 0.4023,
+        "w_cos": 0.9296,
+        "y_rmse": 0.4075,
+        "y_cos": 0.9277
+      },
+      "BitNet b1.58 (global)": {
+        "w_rmse": 0.5435,
+        "w_cos": 0.8709,
+        "y_rmse": 0.5416,
+        "y_cos": 0.8715
+      },
+      "BitNet b1.58 (grp64)": {
+        "w_rmse": 0.5239,
+        "w_cos": 0.8811,
+        "y_rmse": 0.5234,
+        "y_cos": 0.8804
+      },
+      "Sign 1-bit (grp64)": {
+        "w_rmse": 0.6116,
+        "w_cos": 0.791,
+        "y_rmse": 0.6183,
+        "y_cos": 0.786
+      },
+      "BTc 1.0 raw k=1 (1b)": {
+        "w_rmse": 1.7657,
+        "w_cos": 0.597,
+        "y_rmse": 1.7867,
+        "y_cos": 0.5982
+      },
+      "BTc 1.5 raw k=2 (1b)": {
+        "w_rmse": 0.8603,
+        "w_cos": 0.6022,
+        "y_rmse": 0.862,
+        "y_cos": 0.6025
+      },
+      "BTc 1.0 col-sort k=1": {
+        "w_rmse": 1.7311,
+        "w_cos": 0.602,
+        "y_rmse": 1.7454,
+        "y_cos": 0.6005
+      },
+      "BTc 1.5 col-sort k=2": {
+        "w_rmse": 0.8441,
+        "w_cos": 0.6178,
+        "y_rmse": 0.8475,
+        "y_cos": 0.618
+      },
+      "BTc 1.5 row-sort (teto)": {
+        "w_rmse": 0.0853,
+        "w_cos": 0.9963,
+        "y_rmse": 0.0857,
+        "y_cos": 0.9963
+      }
+    }
+  },
+  "qwen4_lora": {
+    "avg_lag1_corr": 0.0097,
+    "methods": {
+      "Q4_0 (4.5 bpw)": {
+        "w_rmse": 0.1204,
+        "w_cos": 0.9926,
+        "y_rmse": 0.1156,
+        "y_cos": 0.9932
+      },
+      "Q2_0 (2.5 bpw)": {
+        "w_rmse": 0.455,
+        "w_cos": 0.9129,
+        "y_rmse": 0.4524,
+        "y_cos": 0.9153
+      },
+      "BitNet b1.58 (global)": {
+        "w_rmse": 0.7635,
+        "w_cos": 0.6869,
+        "y_rmse": 0.7683,
+        "y_cos": 0.6804
+      },
+      "BitNet b1.58 (grp64)": {
+        "w_rmse": 0.6274,
+        "w_cos": 0.8167,
+        "y_rmse": 0.6324,
+        "y_cos": 0.8125
+      },
+      "Sign 1-bit (grp64)": {
+        "w_rmse": 0.6989,
+        "w_cos": 0.7117,
+        "y_rmse": 0.7193,
+        "y_cos": 0.6897
+      },
+      "BTc 1.0 raw k=1 (1b)": {
+        "w_rmse": 2.4492,
+        "w_cos": 0.4458,
+        "y_rmse": 2.3702,
+        "y_cos": 0.4805
+      },
+      "BTc 1.5 raw k=2 (1b)": {
+        "w_rmse": 0.9462,
+        "w_cos": 0.5504,
+        "y_rmse": 0.9183,
+        "y_cos": 0.5593
+      },
+      "BTc 1.0 col-sort k=1": {
+        "w_rmse": 2.3513,
+        "w_cos": 0.4605,
+        "y_rmse": 2.3583,
+        "y_cos": 0.4701
+      },
+      "BTc 1.5 col-sort k=2": {
+        "w_rmse": 0.8863,
+        "w_cos": 0.6037,
+        "y_rmse": 0.8637,
+        "y_cos": 0.6147
+      },
+      "BTc 1.5 row-sort (teto)": {
+        "w_rmse": 0.3768,
+        "w_cos": 0.9197,
+        "y_rmse": 0.3645,
+        "y_cos": 0.9217
+      }
+    }
+  }
+}
