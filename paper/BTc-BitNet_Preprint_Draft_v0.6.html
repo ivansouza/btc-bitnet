@@ -1114,6 +1114,7 @@ State footprint:    <span class="g">16 KiB / layer</span> (D=4096, int32 state o
           <li><span class="badge badge-green">Done</span> <strong>3-Seed WikiText-2 &amp; Fair 2&times;2 Factorial (Exp. 7&ndash;8b):</strong> Isolated frozen ROM multiscale shifts, dyadic decay (+0.02 PPL), and 1-bit BTc 1.0 (45.63&plusmn;0.03 vs. pure BitNet 45.69&plusmn;0.06).</li>
           <li><span class="badge badge-green">Done</span> <strong>Q12 Bias Audit &amp; Grouped AVX2 (Exp. 6 &amp; 9):</strong> 22&times; lower DC bias, 0.393 &mu;s/step grouped <code>vpsrad</code> (16 KiB state, 0 mul, 0 float, 0 <code>vpsravd</code>), bit-exact C99 VAD.</li>
           <li><span class="badge badge-green">Done</span> <strong>1.7B Global Surgery + Multilingual + 50 NIAH (Sec. 8):</strong> &minus;49.4% measured 16K GPU KV, PT OOD 20.12 (&minus;2.6%), 49/50 NIAH (98.0%, 95% CI 89.5&ndash;99.6%), D1-LowLR control.</li>
+          <li><span class="badge badge-green">Done</span> <strong>Public Reproducibility Package:</strong> Full scripts, raw JSON logs, and audited C99 kernels released under Apache 2.0 at <code>github.com/ivansouza/btc-bitnet</code>.</li>
         </ul>
       </div>
       <div class="card card-amber">
@@ -1121,7 +1122,7 @@ State footprint:    <span class="g">16 KiB / layer</span> (D=4096, int32 state o
         <ul>
           <li><strong>End-to-end CPU/GPU runtime integration:</strong> Exp. 6 &amp; 9 benchmark the isolated sequence mixer; integrating fused BTc-SSM + ternary GEMM into <code>llama.cpp</code> / <code>BitNet.cpp</code> (and a parallel CUDA scan to remove the +35% PyTorch prefill overhead) is needed for whole-model tokens/s.</li>
           <li><strong>Aggressive D4/D5/D6 swaps &amp; Stage 3:</strong> Probing 4/6 (&minus;66.6% KV), 5/6 (&minus;83.2% KV), and 6/6 global swaps with unfrozen Stage 3 fine-tuning (10M&ndash;100M tokens) and 64K&ndash;128K NIAH.</li>
-          <li><strong>Public artifact release:</strong> All scripts, JSON logs, and C99 sources are prepared for public GitHub release alongside arXiv submission.</li>
+          <li><strong>Multi-seed 1.7B &amp; downstream benchmarks:</strong> Extending 1.7B global swaps beyond single-seed PPL/NIAH to standard zero-shot reasoning suites (MMLU, GSM8K, ARC) and 64K&ndash;128K retrieval.</li>
         </ul>
       </div>
     </div>
@@ -1151,9 +1152,9 @@ State footprint:    <span class="g">16 KiB / layer</span> (D=4096, int32 state o
     </ol>
 
     <div class="callout" style="margin-top:2px;">
-      <div class="callout-title">Reproducibility Artifacts (Archived for Public GitHub Release)</div>
+      <div class="callout-title">Public Reproducibility Repository (Apache 2.0)</div>
       <p>
-        Scripts, JSON logs, C99 sources, and splits: <code>~/labs/btc-llm-bench/</code> (<code>exp1</code>&ndash;<code>exp8b_factorial_frozen_cpu.py</code>, <code>exp6_c99_llm_microbench.c</code>, <code>exp9_shift_bias_and_grouped_c99.c</code>, <code>pilot_lfm3_fullattn_l4.py</code>, <code>pilot_lfm3_d3_multi_100niah_l4.py</code>, <code>out/l4_v06_*.json</code>) and <code>~/labs/btc-ssm-vad/</code>.
+        All training/evaluation scripts, raw JSON outputs, bare-metal C99 AVX2 kernels with <code>Makefile</code> zero-multiply assembly audit (<code>make test</code>), and manuscript sources are publicly available at <strong><code>https://github.com/ivansouza/btc-bitnet</code></strong>.
       </p>
     </div>
   </div>
